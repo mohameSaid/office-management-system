@@ -1,0 +1,127 @@
+{
+  "common": {
+    "appName": "Office Management System",
+    "save": "Save",
+    "create": "Create",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "logout": "Sign out",
+    "language": "العربية",
+    "previous": "Previous",
+    "next": "Next",
+    "noData": "No data",
+    "saved": "Saved successfully",
+    "optional": "optional",
+    "forbiddenTitle": "Not authorized",
+    "forbiddenText": "You don't have permission to access this page.",
+    "backToDashboard": "Back to dashboard"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "employees": "Employees",
+    "roles": "Roles & Permissions",
+    "settings": "Settings",
+    "audit": "Audit Log"
+  },
+  "auth": {
+    "username": "Username",
+    "password": "Password",
+    "signIn": "Sign in",
+    "changePasswordTitle": "Change password",
+    "changePasswordHint": "You must change your temporary password before continuing.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "update": "Update"
+  },
+  "errors": {
+    "invalid_credentials": "Incorrect username or password.",
+    "locked": "Sign-in is temporarily locked after failed attempts. Try again later.",
+    "inactive": "This account is deactivated. Contact an administrator.",
+    "invalid_input": "The submitted data is invalid.",
+    "username_taken": "That username is already taken.",
+    "employee_code_taken": "That employee code is already used.",
+    "password_short": "Password is shorter than the minimum length.",
+    "password_mismatch": "Passwords do not match.",
+    "forbidden": "You are not allowed to perform this action.",
+    "generic": "Something went wrong."
+  },
+  "dashboard": {
+    "welcome": "Welcome",
+    "yourRole": "Your role",
+    "activeUsers": "Active users",
+    "employees": "Employees",
+    "phaseNote": "Phase 1: core system. Attendance and leaves arrive in Phase 2."
+  },
+  "users": {
+    "title": "Users",
+    "new": "New user",
+    "fullNameAr": "Full name (Arabic)",
+    "fullNameEn": "Full name (English)",
+    "username": "Username",
+    "role": "Role",
+    "tempPassword": "Temporary password",
+    "employeeSection": "Employee details (optional)",
+    "employeeCode": "Employee code",
+    "hireDate": "Hire date",
+    "jobTitle": "Job title",
+    "status": "Status",
+    "resetPassword": "Reset password",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "done": "Action completed."
+  },
+  "employees": {
+    "title": "Employees",
+    "code": "Code",
+    "name": "Name",
+    "jobTitle": "Job title",
+    "hireDate": "Hire date",
+    "status": "Status",
+    "hint": "To add an employee, use the Users page."
+  },
+  "roles": {
+    "title": "Roles & Permissions",
+    "hint": "The Admin role is fixed and cannot be edited. Permissions are enforced on the server and in the database.",
+    "permission": "Permission",
+    "save": "Save permissions"
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "security": "Security",
+    "effectiveFrom": "Effective from",
+    "effectiveHint": "Leave empty to apply immediately.",
+    "reason": "Reason for change",
+    "scheduled": "Scheduled changes",
+    "deductionsNote": "Automatic payroll deductions are OFF by default and only take effect after management approval and legal review.",
+    "invalidField": "Invalid value for field:",
+    "fields": {
+      "general": {
+        "office_name": "Office name",
+        "currency": "Currency",
+        "timezone": "Timezone",
+        "default_locale": "Default language",
+        "date_format": "Date format",
+        "attachment_max_mb": "Max attachment size (MB)",
+        "retention_months": "Data retention (months)"
+      },
+      "security": {
+        "password_min_length": "Minimum password length",
+        "max_failed_attempts": "Failed logins before lockout",
+        "lockout_minutes": "Lockout duration (minutes)"
+      }
+    }
+  },
+  "audit": {
+    "title": "Audit Log",
+    "when": "When",
+    "who": "Actor",
+    "action": "Action",
+    "entity": "Entity",
+    "details": "Details",
+    "filter": "Filter by entity type",
+    "all": "All"
+  }
+}
