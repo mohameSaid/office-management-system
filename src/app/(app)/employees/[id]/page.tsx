@@ -43,13 +43,16 @@ export default async function EmployeeDetailPage({
       <PageHeader title={`${name} — ${employee.employee_code}`} />
       {ok && <Alert tone="green" className="mb-3">{t("common.saved")}</Alert>}
 
-      {perms.includes("employees.view_salary") && (
-        <div className="mb-4">
+      <div className="mb-4 flex gap-4">
+        {perms.includes("employees.view_salary") && (
           <Link href={`/employees/${id}/salary`} className="text-sm text-indigo-600 hover:underline">
             {t("employees.salaryHistory")} →
           </Link>
-        </div>
-      )}
+        )}
+        <Link href={`/employees/${id}/documents`} className="text-sm text-indigo-600 hover:underline">
+          {t("employees.documents")} →
+        </Link>
+      </div>
 
       {canEdit ? (
         <EditEmployeeForm

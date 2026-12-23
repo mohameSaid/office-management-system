@@ -20,7 +20,9 @@
     "confirmMessage": "هل أنت متأكد من المتابعة؟",
     "forbiddenTitle": "غير مصرح",
     "forbiddenText": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
-    "backToDashboard": "العودة للوحة التحكم"
+    "backToDashboard": "العودة للوحة التحكم",
+    "saving": "جارٍ الحفظ...",
+    "delete": "حذف"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -52,14 +54,22 @@
     "password_short": "كلمة المرور أقصر من الحد الأدنى المسموح.",
     "password_mismatch": "كلمتا المرور غير متطابقتين.",
     "forbidden": "ليس لديك صلاحية لهذا الإجراء.",
-    "generic": "حدث خطأ غير متوقع."
+    "generic": "حدث خطأ غير متوقع.",
+    "file_too_large": "الملف كبير جداً. الحد الأقصى 10 ميجابايت."
   },
   "dashboard": {
     "welcome": "مرحباً",
     "yourRole": "دورك",
     "activeUsers": "المستخدمون النشطون",
     "employees": "الموظفون",
-    "phaseNote": "المرحلة 1: النظام الأساسي. وحدات الحضور والإجازات قادمة في المرحلة 2."
+    "phaseNote": "المرحلة 1: النظام الأساسي. وحدات الحضور والإجازات قادمة في المرحلة 2.",
+    "departments": "الأقسام",
+    "quickActions": "إجراءات سريعة",
+    "quickNewUser": "إنشاء مستخدم",
+    "quickEmployees": "عرض الموظفين",
+    "quickSettings": "الإعدادات",
+    "quickAudit": "سجل العمليات",
+    "recentActivity": "النشاط الأخير"
   },
   "users": {
     "title": "المستخدمون",
@@ -104,7 +114,15 @@
     "effectiveFrom": "تاريخ السريان",
     "reason": "السبب",
     "addSalary": "إضافة سجل راتب",
-    "noSalaryRecords": "لا توجد سجلات رواتب بعد."
+    "noSalaryRecords": "لا توجد سجلات رواتب بعد.",
+    "documents": "المستندات",
+    "uploadDocument": "رفع مستند",
+    "documentName": "اسم المستند",
+    "file": "الملف",
+    "upload": "رفع",
+    "fileSize": "الحجم",
+    "uploadDate": "تاريخ الرفع",
+    "noDocuments": "لا توجد مستندات بعد."
   },
   "departments": {
     "title": "الأقسام",

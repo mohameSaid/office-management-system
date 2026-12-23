@@ -20,7 +20,9 @@
     "confirmMessage": "Are you sure you want to proceed?",
     "forbiddenTitle": "Not authorized",
     "forbiddenText": "You don't have permission to access this page.",
-    "backToDashboard": "Back to dashboard"
+    "backToDashboard": "Back to dashboard",
+    "saving": "Saving...",
+    "delete": "Delete"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -52,14 +54,22 @@
     "password_short": "Password is shorter than the minimum length.",
     "password_mismatch": "Passwords do not match.",
     "forbidden": "You are not allowed to perform this action.",
-    "generic": "Something went wrong."
+    "generic": "Something went wrong.",
+    "file_too_large": "File is too large. Maximum size is 10 MB."
   },
   "dashboard": {
     "welcome": "Welcome",
     "yourRole": "Your role",
     "activeUsers": "Active users",
     "employees": "Employees",
-    "phaseNote": "Phase 1: core system. Attendance and leaves arrive in Phase 2."
+    "phaseNote": "Phase 1: core system. Attendance and leaves arrive in Phase 2.",
+    "departments": "Departments",
+    "quickActions": "Quick actions",
+    "quickNewUser": "Create user",
+    "quickEmployees": "View employees",
+    "quickSettings": "Settings",
+    "quickAudit": "Audit log",
+    "recentActivity": "Recent activity"
   },
   "users": {
     "title": "Users",
@@ -104,7 +114,15 @@
     "effectiveFrom": "Effective from",
     "reason": "Reason",
     "addSalary": "Add salary record",
-    "noSalaryRecords": "No salary records yet."
+    "noSalaryRecords": "No salary records yet.",
+    "documents": "Documents",
+    "uploadDocument": "Upload document",
+    "documentName": "Document name",
+    "file": "File",
+    "upload": "Upload",
+    "fileSize": "Size",
+    "uploadDate": "Upload date",
+    "noDocuments": "No documents yet."
   },
   "departments": {
     "title": "Departments",
