@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { LayoutDashboard, Users, Briefcase, Building2, Shield, Settings, ScrollText, LogOut, Languages, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Users, Briefcase, Building2, Shield, Settings, ScrollText, LogOut, Languages, Clock, CalendarDays, AlertCircle, CheckCircle2, Users2, ClipboardCheck, Receipt, Banknote, BarChart3 } from "lucide-react";
 import { getMyPermissions, requireUser } from "@/lib/auth/session";
 import { logout, setLocale } from "@/features/auth/actions";
 import { Button, Avatar, Divider } from "@/components/ui";
 import { PermissionsProvider } from "@/lib/permissions/context";
 import { NavLink } from "@/components/nav-link";
 import { MobileNav } from "@/components/mobile-nav";
+import { NotificationBell } from "@/components/notification-bell";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [t, locale, profile, perms] = await Promise.all([
@@ -17,17 +18,26 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ]);
   const has = (...keys: string[]) => keys.some((k) => perms.includes(k));
 
-  const mainNav: { href: string; label: string; icon: LucideIcon; show: boolean }[] = [
-    { href: "/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard, show: true },
-    { href: "/users", label: t("nav.users"), icon: Users, show: has("users.view") },
-    { href: "/employees", label: t("nav.employees"), icon: Briefcase, show: has("employees.view_all", "employees.view_team") },
-    { href: "/departments", label: t("nav.departments"), icon: Building2, show: has("employees.view_all", "employees.update") },
+  const mainNav: { href: string; label: string; icon: React.ReactNode; show: boolean }[] = [
+    { href: "/dashboard", label: t("nav.dashboard"), icon: <LayoutDashboard />, show: true },
+    { href: "/users", label: t("nav.users"), icon: <Users />, show: has("users.view") },
+    { href: "/employees", label: t("nav.employees"), icon: <Briefcase />, show: has("employees.view_all", "employees.view_team") },
+    { href: "/departments", label: t("nav.departments"), icon: <Building2 />, show: has("employees.view_all", "employees.update") },
+    { href: "/attendance", label: t("nav.attendance"), icon: <Clock />, show: has("attendance.view_own", "attendance.view_all") },
+    { href: "/leaves", label: t("nav.leaves"), icon: <CalendarDays />, show: has("leaves.request", "leaves.view_all") },
+    { href: "/permission-requests", label: t("nav.permissionRequests"), icon: <AlertCircle />, show: has("permission_requests.request", "permission_requests.view_all") },
+    { href: "/approvals", label: t("nav.approvals"), icon: <CheckCircle2 />, show: has("approvals.act", "approvals.configure") },
+    { href: "/clients", label: t("nav.clients"), icon: <Users2 />, show: has("clients.view", "clients.manage") },
+    { href: "/workproof", label: t("nav.workproof"), icon: <ClipboardCheck />, show: has("workproof.submit", "workproof.review") },
+    { href: "/expenses", label: t("nav.expenses"), icon: <Receipt />, show: has("expenses.submit", "expenses.view_all") },
+    { href: "/payroll", label: t("nav.payroll"), icon: <Banknote />, show: has("payroll.view", "payroll.run") },
+    { href: "/reports", label: t("nav.reports"), icon: <BarChart3 />, show: has("reports.view") },
   ];
 
-  const utilityNav: { href: string; label: string; icon: LucideIcon; show: boolean }[] = [
-    { href: "/roles", label: t("nav.roles"), icon: Shield, show: has("roles.manage") },
-    { href: "/settings", label: t("nav.settings"), icon: Settings, show: has("settings.view") },
-    { href: "/audit", label: t("nav.audit"), icon: ScrollText, show: has("audit.view") },
+  const utilityNav: { href: string; label: string; icon: React.ReactNode; show: boolean }[] = [
+    { href: "/roles", label: t("nav.roles"), icon: <Shield />, show: has("roles.manage") },
+    { href: "/settings", label: t("nav.settings"), icon: <Settings />, show: has("settings.view") },
+    { href: "/audit", label: t("nav.audit"), icon: <ScrollText />, show: has("audit.view") },
   ];
 
   const name = locale === "ar" ? profile.full_name_ar : profile.full_name_en || profile.full_name_ar;
@@ -72,12 +82,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
 
         <div className="border-t border-slate-200 p-3">
-          <Link href="/profile" className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50">
-            <Avatar name={name} size="sm" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-slate-900">{name}</p>
-            </div>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/profile" className="flex flex-1 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50">
+              <Avatar name={name} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-slate-900">{name}</p>
+              </div>
+            </Link>
+            <NotificationBell />
+          </div>
           <div className="mt-2 flex gap-2">
             <form action={setLocale} className="flex-1">
               <input type="hidden" name="locale" value={locale === "ar" ? "en" : "ar"} />

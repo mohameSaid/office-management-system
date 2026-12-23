@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { Alert, Avatar, Card, PageHeader } from "@/components/ui";
 import { ProfileForm } from "./profile-form";
@@ -14,6 +15,13 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   ]);
 
   const name = locale === "ar" ? profile.full_name_ar : profile.full_name_en || profile.full_name_ar;
+
+  const supabase = await createClient();
+  const { data: employee } = await supabase
+    .from("employees")
+    .select("employee_code, job_title, hire_date, status, department:departments(name_ar, name_en)")
+    .eq("profile_id", profile.id)
+    .maybeSingle();
 
   return (
     <>
@@ -33,10 +41,44 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             <span className="w-32 shrink-0 font-medium text-slate-500">{t("users.role")}</span>
             <span className="text-slate-900">{profile.role ? (locale === "ar" ? profile.role.name_ar : profile.role.name_en) : "-"}</span>
           </div>
+          {employee && (
+            <>
+              <div className="flex gap-4 py-3">
+                <span className="w-32 shrink-0 font-medium text-slate-500">{t("employees.code")}</span>
+                <span className="text-slate-900">{employee.employee_code}</span>
+              </div>
+              {employee.job_title && (
+                <div className="flex gap-4 py-3">
+                  <span className="w-32 shrink-0 font-medium text-slate-500">{t("employees.jobTitle")}</span>
+                  <span className="text-slate-900">{employee.job_title}</span>
+                </div>
+              )}
+              {employee.department && (
+                <div className="flex gap-4 py-3">
+                  <span className="w-32 shrink-0 font-medium text-slate-500">{t("employees.department")}</span>
+                  <span className="text-slate-900">
+                    {locale === "ar"
+                      ? (employee.department as unknown as { name_ar: string; name_en: string | null }).name_ar
+                      : (employee.department as unknown as { name_ar: string; name_en: string | null }).name_en || (employee.department as unknown as { name_ar: string }).name_ar}
+                  </span>
+                </div>
+              )}
+              {employee.hire_date && (
+                <div className="flex gap-4 py-3">
+                  <span className="w-32 shrink-0 font-medium text-slate-500">{t("employees.hireDate")}</span>
+                  <span className="text-slate-900">{employee.hire_date}</span>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </Card>
 
-      <ProfileForm currentLocale={profile.preferred_locale} />
+      <ProfileForm
+        currentLocale={profile.preferred_locale}
+        fullNameAr={profile.full_name_ar}
+        fullNameEn={profile.full_name_en}
+      />
 
       <div className="mt-4">
         <Link

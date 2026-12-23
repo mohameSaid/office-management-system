@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { uploadDocument, deleteDocument, type DocFormState } from "@/features/employees/document-actions";
+import { uploadDocument, deleteDocument, getDocumentDownloadUrl, type DocFormState } from "@/features/employees/document-actions";
 import { Alert, Button, Card, Field, Input, TableWrap, EmptyState } from "@/components/ui";
-import { FileText, Trash2 } from "lucide-react";
+import { Download, FileText, Trash2 } from "lucide-react";
 
 type Doc = { id: string; name: string; file_size: number | null; mime_type: string | null; created_at: string };
 
@@ -58,7 +58,7 @@ export function DocumentList({
                 <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.documentName")}</th>
                 <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.fileSize")}</th>
                 <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.uploadDate")}</th>
-                {canManage && <th className="px-4 py-3" />}
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -67,18 +67,21 @@ export function DocumentList({
                   <td className="px-4 py-3 font-medium">{doc.name}</td>
                   <td className="px-4 py-3 text-slate-600">{doc.file_size ? `${(doc.file_size / 1024).toFixed(1)} KB` : "-"}</td>
                   <td className="px-4 py-3 text-slate-600">{new Date(doc.created_at).toLocaleDateString()}</td>
-                  {canManage && (
-                    <td className="px-4 py-3">
-                      <form action={deleteDocument}>
-                        <input type="hidden" name="doc_id" value={doc.id} />
-                        <input type="hidden" name="employee_id" value={employeeId} />
-                        <button type="submit" className="inline-flex items-center gap-1 text-xs font-medium text-red-600 transition-colors hover:text-red-700">
-                          <Trash2 className="h-3 w-3" />
-                          {t("common.delete")}
-                        </button>
-                      </form>
-                    </td>
-                  )}
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <DownloadButton docId={doc.id} label={t("employees.download")} />
+                      {canManage && (
+                        <form action={deleteDocument}>
+                          <input type="hidden" name="doc_id" value={doc.id} />
+                          <input type="hidden" name="employee_id" value={employeeId} />
+                          <button type="submit" className="inline-flex items-center gap-1 text-xs font-medium text-red-600 transition-colors hover:text-red-700">
+                            <Trash2 className="h-3 w-3" />
+                            {t("common.delete")}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -86,5 +89,24 @@ export function DocumentList({
         </TableWrap>
       )}
     </div>
+  );
+}
+
+function DownloadButton({ docId, label }: { docId: string; label: string }) {
+  const [pending, startTransition] = useTransition();
+  return (
+    <button
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          const result = await getDocumentDownloadUrl(docId);
+          if (result.url) window.open(result.url, "_blank");
+        })
+      }
+      className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 transition-colors hover:text-primary-700 disabled:opacity-50"
+    >
+      <Download className="h-3 w-3" />
+      {label}
+    </button>
   );
 }

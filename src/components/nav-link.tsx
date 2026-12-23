@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 export function NavLink({
   href,
-  icon: Icon,
+  icon,
   children,
 }: {
   href: string;
-  icon: LucideIcon;
+  icon: React.ReactNode;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -27,12 +26,9 @@ export function NavLink({
           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
       )}
     >
-      <Icon
-        className={cn(
-          "h-5 w-5 shrink-0 transition-colors",
-          active ? "text-primary-600" : "text-slate-400",
-        )}
-      />
+      <span className={cn("shrink-0 [&>svg]:h-5 [&>svg]:w-5 transition-colors", active ? "text-primary-600" : "text-slate-400")}>
+        {icon}
+      </span>
       {children}
     </Link>
   );

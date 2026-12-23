@@ -56,6 +56,26 @@ export async function uploadDocument(_prev: DocFormState, formData: FormData): P
   return undefined;
 }
 
+export async function getDocumentDownloadUrl(docId: string): Promise<{ url?: string; error?: string }> {
+  await requirePermission("employees.view_all", "employees.view_team");
+  const id = z.string().uuid().safeParse(docId);
+  if (!id.success) return { error: "invalid_input" };
+
+  const admin = createAdminClient();
+  const { data: doc } = await admin
+    .from("employee_documents")
+    .select("file_path")
+    .eq("id", id.data)
+    .single();
+  if (!doc) return { error: "generic" };
+
+  const { data, error } = await admin.storage
+    .from("employee-documents")
+    .createSignedUrl(doc.file_path, 300);
+  if (error || !data) return { error: "generic" };
+  return { url: data.signedUrl };
+}
+
 export async function deleteDocument(formData: FormData) {
   const actor = await requirePermission("employees.update");
   const docId = z.string().uuid().parse(formData.get("doc_id"));

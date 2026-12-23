@@ -11,6 +11,8 @@ export type FormState = { error?: string; ok?: boolean } | undefined;
 
 const schema = z.object({
   preferred_locale: z.enum(["ar", "en"]),
+  full_name_ar: z.string().trim().min(2).max(120),
+  full_name_en: z.string().trim().max(120).optional().transform((v) => (v ? v : undefined)),
 });
 
 export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -21,7 +23,11 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ preferred_locale: parsed.data.preferred_locale })
+    .update({
+      preferred_locale: parsed.data.preferred_locale,
+      full_name_ar: parsed.data.full_name_ar,
+      full_name_en: parsed.data.full_name_en ?? null,
+    })
     .eq("id", actor.id);
   if (error) return { error: "generic" };
 
