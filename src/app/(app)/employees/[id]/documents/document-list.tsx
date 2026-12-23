@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { uploadDocument, deleteDocument, type DocFormState } from "@/features/employees/document-actions";
-import { Alert, Button, Input } from "@/components/ui";
+import { Alert, Button, Card, Field, Input, TableWrap, EmptyState } from "@/components/ui";
+import { FileText, Trash2 } from "lucide-react";
 
 type Doc = { id: string; name: string; file_size: number | null; mime_type: string | null; created_at: string };
 
@@ -22,57 +23,67 @@ export function DocumentList({
   return (
     <div className="max-w-3xl space-y-6">
       {canManage && (
-        <form action={action} className="space-y-3 rounded-lg border border-slate-200 p-4">
-          <h3 className="font-semibold">{t("employees.uploadDocument")}</h3>
-          {state?.error && <Alert tone="red">{t(`errors.${state.error}`)}</Alert>}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-1">{t("employees.documentName")}</label>
-            <Input id="name" name="name" required />
-          </div>
-          <div>
-            <label htmlFor="file" className="block text-sm font-medium mb-1">{t("employees.file")}</label>
-            <input id="file" name="file" type="file" required className="block text-sm" />
-          </div>
-          <input type="hidden" name="employee_id" value={employeeId} />
-          <Button type="submit" disabled={pending}>
-            {pending ? t("common.saving") : t("employees.upload")}
-          </Button>
-        </form>
+        <Card title={t("employees.uploadDocument")}>
+          <form action={action} className="space-y-4">
+            {state?.error && <Alert tone="red">{t(`errors.${state.error}`)}</Alert>}
+            <Field label={t("employees.documentName")} required>
+              <Input name="name" required />
+            </Field>
+            <Field label={t("employees.file")} required>
+              <input
+                name="file"
+                type="file"
+                required
+                className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 file:me-3 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-700 hover:file:bg-primary-100"
+              />
+            </Field>
+            <input type="hidden" name="employee_id" value={employeeId} />
+            <Button type="submit" disabled={pending} loading={pending}>
+              {t("employees.upload")}
+            </Button>
+          </form>
+        </Card>
       )}
 
       {documents.length === 0 ? (
-        <p className="text-sm text-slate-500">{t("employees.noDocuments")}</p>
+        <EmptyState
+          icon={FileText}
+          title={t("employees.noDocuments")}
+        />
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-start">
-              <th className="py-2 text-start">{t("employees.documentName")}</th>
-              <th className="py-2 text-start">{t("employees.fileSize")}</th>
-              <th className="py-2 text-start">{t("employees.uploadDate")}</th>
-              {canManage && <th className="py-2" />}
-            </tr>
-          </thead>
-          <tbody>
-            {documents.map((doc) => (
-              <tr key={doc.id} className="border-b">
-                <td className="py-2">{doc.name}</td>
-                <td className="py-2">{doc.file_size ? `${(doc.file_size / 1024).toFixed(1)} KB` : "-"}</td>
-                <td className="py-2">{new Date(doc.created_at).toLocaleDateString()}</td>
-                {canManage && (
-                  <td className="py-2">
-                    <form action={deleteDocument}>
-                      <input type="hidden" name="doc_id" value={doc.id} />
-                      <input type="hidden" name="employee_id" value={employeeId} />
-                      <button type="submit" className="text-red-600 hover:underline text-xs">
-                        {t("common.delete")}
-                      </button>
-                    </form>
-                  </td>
-                )}
+        <TableWrap>
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50/80">
+              <tr>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.documentName")}</th>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.fileSize")}</th>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.uploadDate")}</th>
+                {canManage && <th className="px-4 py-3" />}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {documents.map((doc) => (
+                <tr key={doc.id} className="transition-colors hover:bg-slate-50/50">
+                  <td className="px-4 py-3 font-medium">{doc.name}</td>
+                  <td className="px-4 py-3 text-slate-600">{doc.file_size ? `${(doc.file_size / 1024).toFixed(1)} KB` : "-"}</td>
+                  <td className="px-4 py-3 text-slate-600">{new Date(doc.created_at).toLocaleDateString()}</td>
+                  {canManage && (
+                    <td className="px-4 py-3">
+                      <form action={deleteDocument}>
+                        <input type="hidden" name="doc_id" value={doc.id} />
+                        <input type="hidden" name="employee_id" value={employeeId} />
+                        <button type="submit" className="inline-flex items-center gap-1 text-xs font-medium text-red-600 transition-colors hover:text-red-700">
+                          <Trash2 className="h-3 w-3" />
+                          {t("common.delete")}
+                        </button>
+                      </form>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
       )}
     </div>
   );

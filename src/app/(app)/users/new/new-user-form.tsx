@@ -14,15 +14,16 @@ export function NewUserForm({ roles }: { roles: Role[] }) {
   return (
     <>
       <PageHeader title={t("users.new")} />
-      <Card className="max-w-2xl">
-        <form action={action} className="space-y-4">
-          {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+      <form action={action} className="max-w-2xl space-y-5">
+        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+
+        <Card title={locale === "ar" ? "معلومات المستخدم" : "User Information"}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("users.fullNameAr")}><Input name="full_name_ar" required /></Field>
+            <Field label={t("users.fullNameAr")} required><Input name="full_name_ar" required /></Field>
             <Field label={t("users.fullNameEn")}><Input name="full_name_en" dir="ltr" /></Field>
-            <Field label={t("users.username")}><Input name="username" required autoCapitalize="none" dir="ltr" /></Field>
-            <Field label={t("users.tempPassword")}><Input name="password" type="password" required dir="ltr" /></Field>
-            <Field label={t("users.role")}>
+            <Field label={t("users.username")} required><Input name="username" required autoCapitalize="none" dir="ltr" /></Field>
+            <Field label={t("users.tempPassword")} required><Input name="password" type="password" required dir="ltr" /></Field>
+            <Field label={t("users.role")} required>
               <Select name="role_id" required defaultValue={roles.find((r) => r.key === "employee")?.id}>
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>{locale === "ar" ? r.name_ar : r.name_en}</option>
@@ -30,17 +31,18 @@ export function NewUserForm({ roles }: { roles: Role[] }) {
               </Select>
             </Field>
           </div>
-          <fieldset className="space-y-4 rounded-md border border-slate-200 p-3">
-            <legend className="px-1 text-sm font-medium">{t("users.employeeSection")}</legend>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field label={t("users.employeeCode")}><Input name="employee_code" dir="ltr" /></Field>
-              <Field label={t("users.hireDate")}><Input name="hire_date" type="date" dir="ltr" /></Field>
-              <Field label={t("users.jobTitle")}><Input name="job_title" /></Field>
-            </div>
-          </fieldset>
-          <SubmitButton>{t("common.create")}</SubmitButton>
-        </form>
-      </Card>
+        </Card>
+
+        <Card title={t("users.employeeSection")}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t("users.employeeCode")}><Input name="employee_code" dir="ltr" /></Field>
+            <Field label={t("users.hireDate")}><Input name="hire_date" type="date" dir="ltr" /></Field>
+            <Field label={t("users.jobTitle")}><Input name="job_title" /></Field>
+          </div>
+        </Card>
+
+        <SubmitButton>{t("common.create")}</SubmitButton>
+      </form>
     </>
   );
 }

@@ -5,5 +5,5 @@ import type { ComponentProps } from "react";
 
 export function SubmitButton(props: ComponentProps<typeof Button>) {
   const { pending } = useFormStatus();
-  return <Button type="submit" disabled={pending} {...props} />;
+  return <Button type="submit" disabled={pending} loading={pending} {...props} />;
 }

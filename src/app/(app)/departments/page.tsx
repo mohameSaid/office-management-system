@@ -2,8 +2,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMyPermissions, requirePermission } from "@/lib/auth/session";
 import { toggleDepartmentActive } from "@/features/departments/actions";
-import { Alert, Badge, Button, PageHeader, TableWrap } from "@/components/ui";
+import { Alert, Badge, Button, PageHeader, TableWrap, EmptyState } from "@/components/ui";
 import { DeptForm } from "./dept-form";
+import { Building2 } from "lucide-react";
 
 export default async function DepartmentsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requirePermission("employees.view_all", "employees.update");
@@ -16,49 +17,50 @@ export default async function DepartmentsPage({ searchParams }: { searchParams: 
   return (
     <>
       <PageHeader title={t("departments.title")} />
-      <div className="mb-3 space-y-2">
+      <div className="mb-4 space-y-3">
         {ok && <Alert tone="green">{t("common.saved")}</Alert>}
         {error && <Alert>{t(`errors.${error}`)}</Alert>}
       </div>
 
       {canEdit && <DeptForm />}
 
-      <TableWrap>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-slate-600">
-            <tr>
-              <th className="px-3 py-2 text-start font-medium">{t("departments.nameAr")}</th>
-              <th className="px-3 py-2 text-start font-medium">{t("departments.nameEn")}</th>
-              <th className="px-3 py-2 text-start font-medium">{t("departments.status")}</th>
-              {canEdit && <th className="px-3 py-2 text-start font-medium">{t("common.actions")}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((d) => (
-              <tr key={d.id} className="border-t border-slate-100">
-                <td className="px-3 py-2">{d.name_ar}</td>
-                <td className="px-3 py-2">{d.name_en}</td>
-                <td className="px-3 py-2">
-                  <Badge tone={d.is_active ? "green" : "red"}>{d.is_active ? t("common.active") : t("common.inactive")}</Badge>
-                </td>
-                {canEdit && (
-                  <td className="px-3 py-2">
-                    <form action={toggleDepartmentActive}>
-                      <input type="hidden" name="id" value={d.id} />
-                      <Button type="submit" variant={d.is_active ? "danger" : "secondary"}>
-                        {d.is_active ? t("users.deactivate") : t("users.activate")}
-                      </Button>
-                    </form>
-                  </td>
-                )}
+      {rows.length === 0 ? (
+        <EmptyState icon={Building2} title={t("departments.noDepartments")} />
+      ) : (
+        <TableWrap>
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50/80">
+              <tr>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("departments.nameAr")}</th>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("departments.nameEn")}</th>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("departments.status")}</th>
+                {canEdit && <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("common.actions")}</th>}
               </tr>
-            ))}
-            {rows.length === 0 && (
-              <tr><td colSpan={canEdit ? 4 : 3} className="px-3 py-6 text-center text-slate-500">{t("departments.noDepartments")}</td></tr>
-            )}
-          </tbody>
-        </table>
-      </TableWrap>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((d) => (
+                <tr key={d.id} className="transition-colors hover:bg-slate-50/50">
+                  <td className="px-4 py-3 font-medium">{d.name_ar}</td>
+                  <td className="px-4 py-3">{d.name_en}</td>
+                  <td className="px-4 py-3">
+                    <Badge tone={d.is_active ? "green" : "red"} dot>{d.is_active ? t("common.active") : t("common.inactive")}</Badge>
+                  </td>
+                  {canEdit && (
+                    <td className="px-4 py-3">
+                      <form action={toggleDepartmentActive}>
+                        <input type="hidden" name="id" value={d.id} />
+                        <Button type="submit" variant={d.is_active ? "danger" : "secondary"} size="sm">
+                          {d.is_active ? t("users.deactivate") : t("users.activate")}
+                        </Button>
+                      </form>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+      )}
     </>
   );
 }

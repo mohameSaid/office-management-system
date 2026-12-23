@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMyPermissions, requirePermission } from "@/lib/auth/session";
-import { Alert, PageHeader } from "@/components/ui";
+import { Alert, Card, PageHeader } from "@/components/ui";
 import { EditEmployeeForm } from "./edit-employee-form";
+import { FileText, DollarSign } from "lucide-react";
 
 export default async function EmployeeDetailPage({
   params,
@@ -41,16 +42,24 @@ export default async function EmployeeDetailPage({
   return (
     <>
       <PageHeader title={`${name} — ${employee.employee_code}`} />
-      {ok && <Alert tone="green" className="mb-3">{t("common.saved")}</Alert>}
+      {ok && <Alert tone="green" className="mb-4">{t("common.saved")}</Alert>}
 
-      <div className="mb-4 flex gap-4">
+      <div className="mb-6 flex gap-3">
         {perms.includes("employees.view_salary") && (
-          <Link href={`/employees/${id}/salary`} className="text-sm text-indigo-600 hover:underline">
-            {t("employees.salaryHistory")} →
+          <Link
+            href={`/employees/${id}/salary`}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-all hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700"
+          >
+            <DollarSign className="h-4 w-4" />
+            {t("employees.salaryHistory")}
           </Link>
         )}
-        <Link href={`/employees/${id}/documents`} className="text-sm text-indigo-600 hover:underline">
-          {t("employees.documents")} →
+        <Link
+          href={`/employees/${id}/documents`}
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-xs transition-all hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700"
+        >
+          <FileText className="h-4 w-4" />
+          {t("employees.documents")}
         </Link>
       </div>
 
@@ -87,13 +96,15 @@ function ReadOnlyView({ employee, locale, t }: { employee: Record<string, unknow
     ["employees.notes", e.notes],
   ] as const;
   return (
-    <div className="max-w-2xl space-y-3">
-      {fields.map(([key, val]) => (
-        <div key={key} className="flex gap-4 border-b border-slate-100 py-2 text-sm">
-          <span className="w-40 shrink-0 font-medium text-slate-600">{t(key)}</span>
-          <span>{val ?? "-"}</span>
-        </div>
-      ))}
-    </div>
+    <Card className="max-w-2xl">
+      <div className="divide-y divide-slate-100">
+        {fields.map(([key, val]) => (
+          <div key={key} className="flex gap-4 py-3 text-sm">
+            <span className="w-40 shrink-0 font-medium text-slate-500">{t(key)}</span>
+            <span className="text-slate-900">{val ?? "-"}</span>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }

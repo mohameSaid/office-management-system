@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { LayoutDashboard, Users, Briefcase, Building2, Shield, Settings, ScrollText, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Users, Briefcase, Building2, Shield, Settings, ScrollText, LogOut, Languages, type LucideIcon } from "lucide-react";
 import { getMyPermissions, requireUser } from "@/lib/auth/session";
 import { logout, setLocale } from "@/features/auth/actions";
-import { Button } from "@/components/ui";
+import { Button, Avatar, Divider } from "@/components/ui";
 import { PermissionsProvider } from "@/lib/permissions/context";
+import { NavLink } from "@/components/nav-link";
+import { MobileNav } from "@/components/mobile-nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [t, locale, profile, perms] = await Promise.all([
@@ -14,44 +16,118 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     getMyPermissions(),
   ]);
   const has = (...keys: string[]) => keys.some((k) => perms.includes(k));
-  const nav: { href: string; label: string; icon: LucideIcon; show: boolean }[] = [
+
+  const mainNav: { href: string; label: string; icon: LucideIcon; show: boolean }[] = [
     { href: "/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard, show: true },
     { href: "/users", label: t("nav.users"), icon: Users, show: has("users.view") },
     { href: "/employees", label: t("nav.employees"), icon: Briefcase, show: has("employees.view_all", "employees.view_team") },
     { href: "/departments", label: t("nav.departments"), icon: Building2, show: has("employees.view_all", "employees.update") },
+  ];
+
+  const utilityNav: { href: string; label: string; icon: LucideIcon; show: boolean }[] = [
     { href: "/roles", label: t("nav.roles"), icon: Shield, show: has("roles.manage") },
     { href: "/settings", label: t("nav.settings"), icon: Settings, show: has("settings.view") },
     { href: "/audit", label: t("nav.audit"), icon: ScrollText, show: has("audit.view") },
-  ].filter((n) => n.show);
+  ];
+
   const name = locale === "ar" ? profile.full_name_ar : profile.full_name_en || profile.full_name_ar;
+
+  const sidebarContent = (
+    <>
+      <nav className="flex flex-col gap-1 px-3">
+        {mainNav.filter((n) => n.show).map((n) => (
+          <NavLink key={n.href} href={n.href} icon={n.icon}>
+            {n.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      {utilityNav.some((n) => n.show) && (
+        <>
+          <div className="px-3 py-2">
+            <Divider />
+          </div>
+          <nav className="flex flex-col gap-1 px-3">
+            {utilityNav.filter((n) => n.show).map((n) => (
+              <NavLink key={n.href} href={n.href} icon={n.icon}>
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+        </>
+      )}
+    </>
+  );
 
   return (
     <div className="min-h-screen md:flex">
-      <aside className="border-slate-200 bg-white md:w-60 md:shrink-0 md:border-e">
-        <div className="flex items-center justify-between gap-2 p-3 md:block">
-          <div className="font-bold">{t("common.appName")}</div>
-          <Link href="/profile" className="text-xs text-slate-500 hover:underline md:mt-1">{name}</Link>
+      {/* Desktop sidebar */}
+      <aside className="hidden w-64 shrink-0 border-e border-slate-200 bg-white md:flex md:flex-col">
+        <div className="p-4">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">{t("common.appName")}</h2>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:px-3">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm hover:bg-slate-100">
-              <n.icon className="h-4 w-4 shrink-0" />
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex gap-2 p-3">
-          <form action={setLocale}>
-            <input type="hidden" name="locale" value={locale === "ar" ? "en" : "ar"} />
-            <Button type="submit" variant="secondary">{t("common.language")}</Button>
-          </form>
-          <form action={logout}>
-            <Button type="submit" variant="secondary">{t("common.logout")}</Button>
-          </form>
+
+        <div className="flex-1 overflow-y-auto py-2">
+          {sidebarContent}
+        </div>
+
+        <div className="border-t border-slate-200 p-3">
+          <Link href="/profile" className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50">
+            <Avatar name={name} size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-slate-900">{name}</p>
+            </div>
+          </Link>
+          <div className="mt-2 flex gap-2">
+            <form action={setLocale} className="flex-1">
+              <input type="hidden" name="locale" value={locale === "ar" ? "en" : "ar"} />
+              <Button type="submit" variant="ghost" size="sm" className="w-full justify-start">
+                <Languages className="h-4 w-4" />
+                {t("common.language")}
+              </Button>
+            </form>
+            <form action={logout}>
+              <Button type="submit" variant="ghost" size="sm">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            </form>
+          </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-6">
-        <PermissionsProvider permissions={perms}>{children}</PermissionsProvider>
+
+      {/* Mobile header */}
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur-sm md:hidden">
+        <MobileNav>
+          <div className="py-2">{sidebarContent}</div>
+          <div className="border-t border-slate-200 p-3">
+            <Link href="/profile" className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50">
+              <Avatar name={name} size="sm" />
+              <p className="truncate text-sm font-medium text-slate-900">{name}</p>
+            </Link>
+            <div className="mt-2 flex gap-2">
+              <form action={setLocale} className="flex-1">
+                <input type="hidden" name="locale" value={locale === "ar" ? "en" : "ar"} />
+                <Button type="submit" variant="ghost" size="sm" className="w-full justify-start">
+                  <Languages className="h-4 w-4" />
+                  {t("common.language")}
+                </Button>
+              </form>
+              <form action={logout}>
+                <Button type="submit" variant="ghost" size="sm">
+                  <LogOut className="h-4 w-4" />
+                  {t("common.logout")}
+                </Button>
+              </form>
+            </div>
+          </div>
+        </MobileNav>
+        <span className="text-sm font-bold text-slate-900">{t("common.appName")}</span>
+      </header>
+
+      <main className="min-w-0 flex-1 p-6 lg:p-8">
+        <div className="mx-auto max-w-7xl animate-fade-in">
+          <PermissionsProvider permissions={perms}>{children}</PermissionsProvider>
+        </div>
       </main>
     </div>
   );

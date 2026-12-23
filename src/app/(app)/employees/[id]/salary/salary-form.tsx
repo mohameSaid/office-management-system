@@ -9,7 +9,7 @@ export function SalaryForm({ employeeId }: { employeeId: string }) {
   const t = useTranslations();
   const [state, action] = useActionState(addSalaryRecord, undefined);
   return (
-    <Card className="mb-4 max-w-xl">
+    <Card className="mb-5 max-w-xl border-t-2 border-t-primary-500">
       <form action={action} className="space-y-4">
         <input type="hidden" name="employee_id" value={employeeId} />
         {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}

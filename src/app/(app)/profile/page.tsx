@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/session";
-import { Alert, Card, PageHeader } from "@/components/ui";
+import { Alert, Avatar, Card, PageHeader } from "@/components/ui";
 import { ProfileForm } from "./profile-form";
+import { KeyRound } from "lucide-react";
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
   const [{ ok }, profile, t, locale] = await Promise.all([
@@ -17,21 +18,20 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title={t("profile.title")} />
-      {ok && <Alert tone="green" className="mb-3">{t("common.saved")}</Alert>}
+      {ok && <Alert tone="green" className="mb-4">{t("common.saved")}</Alert>}
 
-      <Card className="mb-4 max-w-md space-y-3">
-        <div className="text-sm">
-          <div className="flex gap-4 border-b border-slate-100 py-2">
-            <span className="w-32 shrink-0 font-medium text-slate-600">{t("employees.name")}</span>
-            <span>{name}</span>
+      <Card className="mb-4 max-w-md">
+        <div className="mb-4 flex items-center gap-4">
+          <Avatar name={name} size="lg" />
+          <div>
+            <p className="text-lg font-semibold text-slate-900">{name}</p>
+            <p className="text-sm text-slate-500" dir="ltr">{profile.username}</p>
           </div>
-          <div className="flex gap-4 border-b border-slate-100 py-2">
-            <span className="w-32 shrink-0 font-medium text-slate-600">{t("users.username")}</span>
-            <span dir="ltr">{profile.username}</span>
-          </div>
-          <div className="flex gap-4 border-b border-slate-100 py-2">
-            <span className="w-32 shrink-0 font-medium text-slate-600">{t("users.role")}</span>
-            <span>{profile.role ? (locale === "ar" ? profile.role.name_ar : profile.role.name_en) : "-"}</span>
+        </div>
+        <div className="divide-y divide-slate-100 text-sm">
+          <div className="flex gap-4 py-3">
+            <span className="w-32 shrink-0 font-medium text-slate-500">{t("users.role")}</span>
+            <span className="text-slate-900">{profile.role ? (locale === "ar" ? profile.role.name_ar : profile.role.name_en) : "-"}</span>
           </div>
         </div>
       </Card>
@@ -39,8 +39,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <ProfileForm currentLocale={profile.preferred_locale} />
 
       <div className="mt-4">
-        <Link href="/change-password" className="text-sm text-indigo-600 hover:underline">
-          {t("profile.changePassword")} →
+        <Link
+          href="/change-password"
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 transition-colors hover:text-primary-700"
+        >
+          <KeyRound className="h-4 w-4" />
+          {t("profile.changePassword")}
         </Link>
       </div>
     </>

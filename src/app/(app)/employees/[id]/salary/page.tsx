@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMyPermissions, requirePermission } from "@/lib/auth/session";
-import { Alert, PageHeader, TableWrap } from "@/components/ui";
+import { Alert, PageHeader, TableWrap, EmptyState } from "@/components/ui";
 import { SalaryForm } from "./salary-form";
+import { DollarSign } from "lucide-react";
 
 export default async function SalaryPage({
   params,
@@ -35,33 +36,34 @@ export default async function SalaryPage({
   return (
     <>
       <PageHeader title={`${t("employees.salaryHistory")} — ${name}`} />
-      {ok && <Alert tone="green" className="mb-3">{t("common.saved")}</Alert>}
+      {ok && <Alert tone="green" className="mb-4">{t("common.saved")}</Alert>}
 
       {canManage && <SalaryForm employeeId={id} />}
 
-      <TableWrap>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-slate-600">
-            <tr>
-              <th className="px-3 py-2 text-start font-medium">{t("employees.baseSalary")}</th>
-              <th className="px-3 py-2 text-start font-medium">{t("employees.effectiveFrom")}</th>
-              <th className="px-3 py-2 text-start font-medium">{t("employees.reason")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(records ?? []).map((r) => (
-              <tr key={r.id} className="border-t border-slate-100">
-                <td className="px-3 py-2 font-mono" dir="ltr">{Number(r.base_salary).toLocaleString("en", { minimumFractionDigits: 2 })}</td>
-                <td className="px-3 py-2" dir="ltr">{r.effective_from}</td>
-                <td className="px-3 py-2">{r.reason ?? "-"}</td>
+      {(!records || records.length === 0) ? (
+        <EmptyState icon={DollarSign} title={t("employees.noSalaryRecords")} />
+      ) : (
+        <TableWrap>
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50/80">
+              <tr>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.baseSalary")}</th>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.effectiveFrom")}</th>
+                <th className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-slate-500">{t("employees.reason")}</th>
               </tr>
-            ))}
-            {(!records || records.length === 0) && (
-              <tr><td colSpan={3} className="px-3 py-6 text-center text-slate-500">{t("employees.noSalaryRecords")}</td></tr>
-            )}
-          </tbody>
-        </table>
-      </TableWrap>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {records.map((r) => (
+                <tr key={r.id} className="transition-colors hover:bg-slate-50/50">
+                  <td className="px-4 py-3 font-mono font-medium text-slate-900" dir="ltr">{Number(r.base_salary).toLocaleString("en", { minimumFractionDigits: 2 })}</td>
+                  <td className="px-4 py-3 text-slate-600" dir="ltr">{r.effective_from}</td>
+                  <td className="px-4 py-3 text-slate-600">{r.reason ?? "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+      )}
     </>
   );
 }
