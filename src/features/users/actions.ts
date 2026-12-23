@@ -14,6 +14,49 @@ export type FormState = { error?: string } | undefined;
 const optional = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
 
+const updateSchema = z.object({
+  id: z.string().uuid(),
+  full_name_ar: z.string().trim().min(2).max(120),
+  full_name_en: optional(120),
+  role_id: z.string().uuid(),
+});
+
+export async function updateUser(_prev: FormState, formData: FormData): Promise<FormState> {
+  const actor = await requirePermission("users.update");
+  const parsed = updateSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "invalid_input" };
+  const d = parsed.data;
+  if (d.id === actor.id) return { error: "forbidden" };
+
+  const admin = createAdminClient();
+
+  const { data: role } = await admin.from("roles").select("key").eq("id", d.role_id).maybeSingle();
+  if (!role) return { error: "invalid_input" };
+  if (role.key === "admin" && !(await getMyPermissions()).includes("roles.manage")) return { error: "forbidden" };
+
+  const { data: before } = await admin.from("profiles").select("full_name_ar, full_name_en, role_id").eq("id", d.id).single();
+  if (!before) return { error: "generic" };
+
+  const { error: err } = await admin.from("profiles").update({
+    full_name_ar: d.full_name_ar,
+    full_name_en: d.full_name_en ?? null,
+    role_id: d.role_id,
+  }).eq("id", d.id);
+  if (err) return { error: "generic" };
+
+  await logAudit({
+    actorId: actor.id,
+    actorUsername: actor.username,
+    action: "user_updated",
+    entityType: "profiles",
+    entityId: d.id,
+    oldValues: before,
+    newValues: { full_name_ar: d.full_name_ar, full_name_en: d.full_name_en ?? null, role_id: d.role_id },
+  });
+  revalidatePath("/users");
+  redirect("/users?ok=1");
+}
+
 const createSchema = z.object({
   username: usernameSchema,
   full_name_ar: z.string().trim().min(2).max(120),

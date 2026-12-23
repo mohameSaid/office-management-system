@@ -23,7 +23,7 @@ export default async function SettingsPage({
       .gt("effective_from", new Date().toISOString())
       .order("effective_from"),
   ]);
-  const values = new Map<string, any>((rows ?? []).map((r) => [r.key as string, r.value]));
+  const values = new Map<string, unknown>((rows ?? []).map((r) => [r.key as string, r.value]));
   const groups = ["general", "security"] as const;
 
   return (
@@ -43,10 +43,11 @@ export default async function SettingsPage({
                 const label = t(`fields.${f.key}`);
                 const v = values.get(f.key);
                 if (f.type === "bilingual") {
+                  const bi = v as { ar?: string; en?: string } | undefined;
                   return (
                     <div key={f.key} className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-                      <Field label={`${label} (AR)`}><Input name={`${f.key}.ar`} defaultValue={v?.ar ?? ""} /></Field>
-                      <Field label={`${label} (EN)`}><Input name={`${f.key}.en`} defaultValue={v?.en ?? ""} dir="ltr" /></Field>
+                      <Field label={`${label} (AR)`}><Input name={`${f.key}.ar`} defaultValue={bi?.ar ?? ""} /></Field>
+                      <Field label={`${label} (EN)`}><Input name={`${f.key}.en`} defaultValue={bi?.en ?? ""} dir="ltr" /></Field>
                     </div>
                   );
                 }

@@ -11,8 +11,13 @@
     "previous": "Previous",
     "next": "Next",
     "noData": "No data",
+    "search": "Search",
+    "all": "All",
     "saved": "Saved successfully",
     "optional": "optional",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "confirmMessage": "Are you sure you want to proceed?",
     "forbiddenTitle": "Not authorized",
     "forbiddenText": "You don't have permission to access this page.",
     "backToDashboard": "Back to dashboard"
@@ -21,9 +26,11 @@
     "dashboard": "Dashboard",
     "users": "Users",
     "employees": "Employees",
+    "departments": "Departments",
     "roles": "Roles & Permissions",
     "settings": "Settings",
-    "audit": "Audit Log"
+    "audit": "Audit Log",
+    "profile": "My profile"
   },
   "auth": {
     "username": "Username",
@@ -70,6 +77,7 @@
     "resetPassword": "Reset password",
     "deactivate": "Deactivate",
     "activate": "Activate",
+    "edit": "Edit",
     "done": "Action completed."
   },
   "employees": {
@@ -77,9 +85,40 @@
     "code": "Code",
     "name": "Name",
     "jobTitle": "Job title",
+    "department": "Department",
+    "manager": "Manager",
+    "phone": "Phone",
+    "nationalId": "National ID",
+    "address": "Address",
+    "birthDate": "Date of birth",
+    "employmentType": "Employment type",
     "hireDate": "Hire date",
     "status": "Status",
-    "hint": "To add an employee, use the Users page."
+    "notes": "Notes",
+    "hint": "To add an employee, use the Users page.",
+    "edit": "Edit employee",
+    "personalInfo": "Personal info",
+    "employmentInfo": "Employment info",
+    "salaryHistory": "Salary history",
+    "baseSalary": "Base salary (SAR)",
+    "effectiveFrom": "Effective from",
+    "reason": "Reason",
+    "addSalary": "Add salary record",
+    "noSalaryRecords": "No salary records yet."
+  },
+  "departments": {
+    "title": "Departments",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "status": "Status",
+    "add": "Add department",
+    "edit": "Edit",
+    "noDepartments": "No departments yet."
+  },
+  "profile": {
+    "title": "My profile",
+    "language": "Preferred language",
+    "changePassword": "Change password"
   },
   "roles": {
     "title": "Roles & Permissions",

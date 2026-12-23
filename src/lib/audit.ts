@@ -16,7 +16,7 @@ type Entry = {
 export async function logAudit(e: Entry) {
   const h = await headers();
   const admin = createAdminClient();
-  await admin.from("audit_logs").insert({
+  const { error } = await admin.from("audit_logs").insert({
     actor_id: e.actorId ?? null,
     actor_username: e.actorUsername ?? null,
     action: e.action,
@@ -27,4 +27,5 @@ export async function logAudit(e: Entry) {
     ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
     user_agent: h.get("user-agent"),
   });
+  if (error) console.error("Audit log insert failed:", error.message);
 }

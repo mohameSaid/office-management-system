@@ -11,8 +11,13 @@
     "previous": "السابق",
     "next": "التالي",
     "noData": "لا توجد بيانات",
+    "search": "بحث",
+    "all": "الكل",
     "saved": "تم الحفظ بنجاح",
     "optional": "اختياري",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "confirmMessage": "هل أنت متأكد من المتابعة؟",
     "forbiddenTitle": "غير مصرح",
     "forbiddenText": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
     "backToDashboard": "العودة للوحة التحكم"
@@ -21,9 +26,11 @@
     "dashboard": "لوحة التحكم",
     "users": "المستخدمون",
     "employees": "الموظفون",
+    "departments": "الأقسام",
     "roles": "الأدوار والصلاحيات",
     "settings": "الإعدادات",
-    "audit": "سجل العمليات"
+    "audit": "سجل العمليات",
+    "profile": "ملفي الشخصي"
   },
   "auth": {
     "username": "اسم المستخدم",
@@ -70,6 +77,7 @@
     "resetPassword": "إعادة تعيين كلمة المرور",
     "deactivate": "تعطيل",
     "activate": "تفعيل",
+    "edit": "تعديل",
     "done": "تم تنفيذ الإجراء."
   },
   "employees": {
@@ -77,9 +85,40 @@
     "code": "الكود",
     "name": "الاسم",
     "jobTitle": "المسمى الوظيفي",
+    "department": "القسم",
+    "manager": "المدير المباشر",
+    "phone": "الهاتف",
+    "nationalId": "رقم الهوية",
+    "address": "العنوان",
+    "birthDate": "تاريخ الميلاد",
+    "employmentType": "نوع التوظيف",
     "hireDate": "تاريخ التعيين",
     "status": "الحالة",
-    "hint": "لإضافة موظف جديد استخدم صفحة المستخدمين."
+    "notes": "ملاحظات",
+    "hint": "لإضافة موظف جديد استخدم صفحة المستخدمين.",
+    "edit": "تعديل بيانات الموظف",
+    "personalInfo": "البيانات الشخصية",
+    "employmentInfo": "بيانات التوظيف",
+    "salaryHistory": "سجل الرواتب",
+    "baseSalary": "الراتب الأساسي (ريال)",
+    "effectiveFrom": "تاريخ السريان",
+    "reason": "السبب",
+    "addSalary": "إضافة سجل راتب",
+    "noSalaryRecords": "لا توجد سجلات رواتب بعد."
+  },
+  "departments": {
+    "title": "الأقسام",
+    "nameAr": "الاسم بالعربية",
+    "nameEn": "الاسم بالإنجليزية",
+    "status": "الحالة",
+    "add": "إضافة قسم",
+    "edit": "تعديل",
+    "noDepartments": "لا توجد أقسام بعد."
+  },
+  "profile": {
+    "title": "ملفي الشخصي",
+    "language": "اللغة المفضلة",
+    "changePassword": "تغيير كلمة المرور"
   },
   "roles": {
     "title": "الأدوار والصلاحيات",

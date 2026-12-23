@@ -21,7 +21,7 @@ export function NewUserForm({ roles }: { roles: Role[] }) {
             <Field label={t("users.fullNameAr")}><Input name="full_name_ar" required /></Field>
             <Field label={t("users.fullNameEn")}><Input name="full_name_en" dir="ltr" /></Field>
             <Field label={t("users.username")}><Input name="username" required autoCapitalize="none" dir="ltr" /></Field>
-            <Field label={t("users.tempPassword")}><Input name="password" required dir="ltr" /></Field>
+            <Field label={t("users.tempPassword")}><Input name="password" type="password" required dir="ltr" /></Field>
             <Field label={t("users.role")}>
               <Select name="role_id" required defaultValue={roles.find((r) => r.key === "employee")?.id}>
                 {roles.map((r) => (

@@ -56,13 +56,13 @@ export function Badge({ tone = "slate", children }: { tone?: "green" | "red" | "
   return <span className={clsx("inline-block rounded-full px-2 py-0.5 text-xs font-medium", tones)}>{children}</span>;
 }
 
-export function Alert({ tone = "red", children }: { tone?: "red" | "green" | "amber"; children: ReactNode }) {
+export function Alert({ tone = "red", className, children }: { tone?: "red" | "green" | "amber"; className?: string; children: ReactNode }) {
   const tones = {
     red: "border-red-200 bg-red-50 text-red-800",
     green: "border-green-200 bg-green-50 text-green-800",
     amber: "border-amber-200 bg-amber-50 text-amber-800",
   }[tone];
-  return <div className={clsx("rounded-md border px-3 py-2 text-sm", tones)}>{children}</div>;
+  return <div className={clsx("rounded-md border px-3 py-2 text-sm", tones, className)}>{children}</div>;
 }
 
 export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
