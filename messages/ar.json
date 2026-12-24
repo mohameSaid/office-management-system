@@ -210,6 +210,11 @@
     "configure": "إعداد مسارات العمل",
     "entityType": "نوع الطلب",
     "steps": "الخطوات",
+    "workflow": "مسار العمل",
+    "stepN": "الخطوة {n}",
+    "manager": "المدير",
+    "role": "الدور",
+    "specificUser": "مستخدم محدد",
     "status": {
       "pending": "معلق",
       "approved": "مقبول",
@@ -222,6 +227,14 @@
     "checkIn": "تسجيل حضور",
     "checkOut": "تسجيل انصراف",
     "checkedIn": "تم تسجيل الحضور",
+    "checkedInAt": "وقت تسجيل الحضور",
+    "today": "اليوم",
+    "notCheckedIn": "لم تسجل حضورك بعد اليوم.",
+    "thisMonth": "هذا الشهر",
+    "totalPresent": "الحضور",
+    "totalAbsent": "الغياب",
+    "totalLate": "التأخير",
+    "totalOvertime": "الإضافي",
     "log": "سجل الحضور",
     "date": "التاريخ",
     "status": "الحالة",
@@ -233,11 +246,24 @@
     "presentDays": "أيام الحضور",
     "absentDays": "أيام الغياب",
     "lateDays": "أيام التأخير",
-    "totalOvertime": "إجمالي الإضافي",
     "noRecords": "لا توجد سجلات حضور.",
     "filter": "تصفية",
     "statusFilter": "تصفية بالحالة",
-    "allStatuses": "جميع الحالات"
+    "allStatuses": "جميع الحالات",
+    "statuses": {
+      "present": "حاضر",
+      "absent": "غائب",
+      "late": "متأخر",
+      "half_day": "نصف يوم",
+      "remote": "عن بعد",
+      "holiday": "إجازة رسمية",
+      "weekend": "عطلة أسبوعية"
+    },
+    "errors": {
+      "generic": "حدث خطأ. تأكد من إعداد نظام الحضور.",
+      "already_checked_in": "لقد سجلت حضورك بالفعل اليوم.",
+      "not_checked_in": "لم تسجل حضورك بعد."
+    }
   },
   "leaves": {
     "title": "الإجازات",
@@ -282,6 +308,7 @@
   "permissionRequests": {
     "title": "طلبات الاستئذان",
     "myRequests": "طلباتي",
+    "request": "طلب استئذان",
     "requestPermission": "طلب استئذان",
     "date": "التاريخ",
     "startTime": "وقت البداية",
@@ -324,6 +351,12 @@
     "support": "دعم",
     "remove": "إزالة",
     "noAssignments": "لا توجد تعيينات بعد.",
+    "startDate": "تاريخ البداية",
+    "roles": {
+      "lead": "قائد",
+      "member": "عضو",
+      "support": "دعم"
+    },
     "errors": {
       "invalid_input": "بيانات غير صحيحة.",
       "generic": "حدث خطأ غير متوقع."

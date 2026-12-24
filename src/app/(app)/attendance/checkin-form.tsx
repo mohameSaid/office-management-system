@@ -12,7 +12,7 @@ export function CheckInOutForm({ mode }: { mode: "in" | "out" }) {
 
   return (
     <form action={formAction}>
-      {state?.error && <Alert className="mb-2">{t(state.error)}</Alert>}
+      {state?.error && <Alert className="mb-2">{t(`errors.${state.error}`)}</Alert>}
       <Button type="submit" disabled={pending} loading={pending}>
         {mode === "in" ? t("checkIn") : t("checkOut")}
       </Button>
