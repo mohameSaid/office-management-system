@@ -133,7 +133,7 @@ export async function approvePayroll(_prev: FormState, formData: FormData): Prom
 }
 
 export async function closePayroll(_prev: FormState, formData: FormData): Promise<FormState> {
-  const actor = await requirePermission("payroll.run");
+  const actor = await requirePermission("payroll.close");
   const periodId = z.string().uuid().safeParse(formData.get("period_id"));
   if (!periodId.success) return { error: "invalid_input" };
 
@@ -160,7 +160,7 @@ export async function closePayroll(_prev: FormState, formData: FormData): Promis
 }
 
 export async function adjustEntry(_prev: FormState, formData: FormData): Promise<FormState> {
-  const actor = await requirePermission("payroll.run");
+  const actor = await requirePermission("payroll.adjust");
   const entryId = z.string().uuid().safeParse(formData.get("entry_id"));
   const adjustments = z.coerce.number().safeParse(formData.get("adjustments"));
   const notes = z.string().max(500).optional().safeParse(formData.get("adjustment_notes"));
