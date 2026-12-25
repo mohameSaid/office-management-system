@@ -2,8 +2,8 @@
 -- RLS Test Suite for Office Management System (Phase 1)
 --
 -- Usage: Run against a Supabase project (staging / local) with the
---        migrations 0001_full_schema, 0002_perf_security and
---        0003_department_managers already applied.
+--        migrations 0001_full_schema, 0002_perf_security,
+--        0003_department_managers and 0004_api_grants already applied.
 --
 --   psql "$DATABASE_URL" -f supabase/tests/rls_test.sql
 --
@@ -530,6 +530,27 @@ begin
   delete from departments where name_en = 'Test Dept 2';
   delete from profiles where username in ('test_dm', 'test_member');
   delete from auth.users where email in ('test_dm@users.internal', 'test_member@users.internal');
+end $$;
+
+-- =====================================================================
+-- 8c. Table privileges (migration 0004): without a GRANT every request
+--     fails with 42501 before RLS is even evaluated
+-- =====================================================================
+do $$
+declare
+  v_missing text;
+begin
+  select string_agg(format('%s (%s)', c.relname, r.role), ', ' order by c.relname, r.role)
+    into v_missing
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
+    cross join (values ('authenticated'), ('service_role')) r(role)
+   where c.relkind = 'r'
+     and not has_table_privilege(r.role, c.oid, 'select');
+  if v_missing is not null then
+    raise exception 'FAIL: missing SELECT grant on: %', v_missing;
+  end if;
+  raise notice 'PASS: Table privileges';
 end $$;
 
 -- =====================================================================

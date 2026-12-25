@@ -9,10 +9,10 @@ and the UI is Arabic/English with RTL. The original spec is in `docs/BUILD_PROMP
 
 1. **Create a Supabase project** (supabase.com).
 2. **Run the migrations**, in order, either way:
-   - Supabase SQL Editor: run `supabase/migrations/0001_full_schema.sql`, then `0002_perf_security.sql`, then `0003_department_managers.sql`, or
+   - Supabase SQL Editor: run `supabase/migrations/0001_full_schema.sql`, then `0002_perf_security.sql`, then `0003_department_managers.sql`, then `0004_api_grants.sql`, or
    - CLI: `supabase init` (keeps existing migrations) -> `supabase link --project-ref <ref>` -> `supabase db push`
 
-   `0002` and `0003` are safe to re-run. Apply them to a staging project first, then run
+   `0002`, `0003` and `0004` are safe to re-run. Apply them to a staging project first, then run
    `supabase/tests/rls_test.sql` against it (`psql "$DATABASE_URL" -f supabase/tests/rls_test.sql`).
 3. **Auth settings** (Dashboard -> Authentication):
    - Turn **off** "Allow new users to sign up" (admins create all accounts).
