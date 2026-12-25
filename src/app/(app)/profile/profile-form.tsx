@@ -19,7 +19,7 @@ export function ProfileForm({
   return (
     <Card className="max-w-md">
       <form action={action} className="space-y-4">
-        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <Field label={t("profile.fullNameAr")} required>
           <Input name="full_name_ar" defaultValue={fullNameAr} required minLength={2} maxLength={120} />
         </Field>

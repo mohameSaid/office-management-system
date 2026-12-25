@@ -11,7 +11,7 @@ export function DeptForm() {
   return (
     <Card className="mb-4 max-w-xl">
       <form action={action} className="space-y-4">
-        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("departments.nameAr")}><Input name="name_ar" required /></Field>
           <Field label={t("departments.nameEn")}><Input name="name_en" dir="ltr" required /></Field>

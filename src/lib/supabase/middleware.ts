@@ -1,6 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/**
+ * Refreshes the session cookie (when the access token expired) and verifies it.
+ * getClaims() verifies the JWT locally when the project uses asymmetric JWT
+ * signing keys (no network call); with legacy HS256 keys it falls back to one
+ * Auth call, same as getUser().
+ */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
@@ -17,8 +23,7 @@ export async function updateSession(request: NextRequest) {
       },
     }
   );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return { supabase, user, getResponse: () => response };
+  const { data } = await supabase.auth.getClaims();
+  const userId = (data?.claims?.sub as string | undefined) ?? null;
+  return { supabase, userId, getResponse: () => response };
 }

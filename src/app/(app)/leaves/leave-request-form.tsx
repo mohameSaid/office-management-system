@@ -13,7 +13,7 @@ export function LeaveRequestForm({ leaveTypes }: { leaveTypes: { id: string; nam
   return (
     <Card title={t("requestLeave")}>
       <form action={action} className="space-y-4">
-        {state?.error && <Alert>{t(state.error === "insufficient_balance" ? "insufficientBalance" : state.error)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <Field label={t("leaveType")} required>
           <Select name="leave_type_id" required>
             <option value="">{t("leaveType")}</option>

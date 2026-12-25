@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { LayoutDashboard, Users, Briefcase, Building2, Shield, Settings, ScrollText, LogOut, Languages, Clock, CalendarDays, AlertCircle, CheckCircle2, Users2, ClipboardCheck, Receipt, Banknote, BarChart3 } from "lucide-react";
-import { getMyPermissions, requireUser } from "@/lib/auth/session";
+import { LayoutDashboard, Users, Briefcase, Building2, Shield, Settings, ScrollText, LogOut, Languages, Clock, CalendarDays, AlertCircle, CheckCircle2, Users2, ClipboardCheck, Receipt, Banknote, BarChart3, Wallet } from "lucide-react";
+import { getSessionContext, requireUser } from "@/lib/auth/session";
+import { firstAllowedHref } from "@/lib/nav/modules";
 import { logout, setLocale } from "@/features/auth/actions";
 import { Button, Avatar, Divider } from "@/components/ui";
 import { PermissionsProvider } from "@/lib/permissions/context";
@@ -10,27 +11,28 @@ import { MobileNav } from "@/components/mobile-nav";
 import { NotificationBell } from "@/components/notification-bell";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [t, locale, profile, perms] = await Promise.all([
-    getTranslations(),
-    getLocale(),
-    requireUser(),
-    getMyPermissions(),
-  ]);
+  // One round trip for profile + permissions + unread count (memoized for the page too)
+  const [t, locale, profile, ctx] = await Promise.all([getTranslations(), getLocale(), requireUser(), getSessionContext()]);
+  const perms = ctx?.permissions ?? [];
   const has = (...keys: string[]) => keys.some((k) => perms.includes(k));
+  const moduleHref = (module: string, fallback: string) => firstAllowedHref(module, perms) ?? fallback;
+  const managed = ctx?.managedDepartmentIds ?? [];
 
   const mainNav: { href: string; label: string; icon: React.ReactNode; show: boolean }[] = [
     { href: "/dashboard", label: t("nav.dashboard"), icon: <LayoutDashboard />, show: true },
     { href: "/users", label: t("nav.users"), icon: <Users />, show: has("users.view") },
     { href: "/employees", label: t("nav.employees"), icon: <Briefcase />, show: has("employees.view_all", "employees.view_team") },
+    { href: managed.length === 1 ? `/departments/${managed[0]}` : "/departments", label: t("nav.myDepartment"), icon: <Building2 />, show: managed.length > 0 },
     { href: "/departments", label: t("nav.departments"), icon: <Building2 />, show: has("employees.view_all", "employees.update") },
-    { href: "/attendance", label: t("nav.attendance"), icon: <Clock />, show: has("attendance.view_own", "attendance.view_all") },
-    { href: "/leaves", label: t("nav.leaves"), icon: <CalendarDays />, show: has("leaves.request", "leaves.view_all") },
-    { href: "/permission-requests", label: t("nav.permissionRequests"), icon: <AlertCircle />, show: has("permissions_requests.request", "permissions_requests.view_all") },
-    { href: "/approvals", label: t("nav.approvals"), icon: <CheckCircle2 />, show: has("approvals.act", "approvals.configure") },
+    { href: moduleHref("attendance", "/attendance"), label: t("nav.attendance"), icon: <Clock />, show: has("attendance.checkin", "attendance.view_own", "attendance.view_team", "attendance.view_all") },
+    { href: moduleHref("leaves", "/leaves"), label: t("nav.leaves"), icon: <CalendarDays />, show: has("leaves.request", "leaves.view_all", "leaves.view_team", "leaves.manage_types", "leaves.manage_balances") },
+    { href: moduleHref("permissionRequests", "/permission-requests"), label: t("nav.permissionRequests"), icon: <AlertCircle />, show: has("permissions_requests.request", "permissions_requests.view_all", "permissions_requests.view_team") },
+    { href: moduleHref("approvals", "/approvals"), label: t("nav.approvals"), icon: <CheckCircle2 />, show: has("approvals.act", "approvals.configure") },
     { href: "/clients", label: t("nav.clients"), icon: <Users2 />, show: has("clients.view", "clients.manage") },
-    { href: "/workproof", label: t("nav.workproof"), icon: <ClipboardCheck />, show: has("workproof.submit", "workproof.view_team", "workproof.view_all") },
-    { href: "/expenses", label: t("nav.expenses"), icon: <Receipt />, show: has("expenses.submit", "expenses.view_all") },
+    { href: moduleHref("workproof", "/workproof"), label: t("nav.workproof"), icon: <ClipboardCheck />, show: has("workproof.submit", "workproof.view_team", "workproof.view_all") },
+    { href: moduleHref("expenses", "/expenses"), label: t("nav.expenses"), icon: <Receipt />, show: has("expenses.submit", "expenses.view_all", "expenses.view_team", "expenses.configure") },
     { href: "/payroll", label: t("nav.payroll"), icon: <Banknote />, show: has("payroll.view", "payroll.run") },
+    { href: "/payslips", label: t("nav.payslips"), icon: <Wallet />, show: !!ctx?.employeeId },
     { href: "/reports", label: t("nav.reports"), icon: <BarChart3 />, show: has("reports.view") },
   ];
 
@@ -89,7 +91,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 <p className="truncate text-sm font-medium text-slate-900">{name}</p>
               </div>
             </Link>
-            <NotificationBell />
+            <NotificationBell count={ctx?.unreadNotifications ?? 0} title={t("nav.notifications")} />
           </div>
           <div className="mt-2 flex gap-2">
             <form action={setLocale} className="flex-1">

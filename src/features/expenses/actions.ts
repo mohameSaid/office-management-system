@@ -3,9 +3,9 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/lib/auth/session";
+import { getMyEmployeeId, requirePermission } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
-import { createApprovalRequest } from "@/features/approvals/actions";
+import { cancelApprovalFor, openApprovalOrRollback } from "@/features/approvals/requests";
 
 export type FormState = { error?: string } | undefined;
 
@@ -21,9 +21,9 @@ export async function submitExpense(_prev: FormState, formData: FormData): Promi
   const parsed = expenseSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid_input" };
 
+  const employeeId = await getMyEmployeeId();
+  if (!employeeId) return { error: "no_employee" };
   const admin = createAdminClient();
-  const { data: employee } = await admin.from("employees").select("id").eq("profile_id", actor.id).single();
-  if (!employee) return { error: "generic" };
 
   const { data: expenseType } = await admin
     .from("expense_types")
@@ -36,7 +36,7 @@ export async function submitExpense(_prev: FormState, formData: FormData): Promi
   const { data: expense, error } = await admin
     .from("expenses")
     .insert({
-      employee_id: employee.id,
+      employee_id: employeeId,
       expense_type_id: parsed.data.expense_type_id,
       amount: parsed.data.amount,
       date: parsed.data.date,
@@ -46,7 +46,8 @@ export async function submitExpense(_prev: FormState, formData: FormData): Promi
     .single();
   if (error || !expense) return { error: "generic" };
 
-  await createApprovalRequest("expense", expense.id, employee.id);
+  const failed = await openApprovalOrRollback("expenses", "expense", expense.id, employeeId);
+  if (failed) return failed;
 
   await logAudit({
     actorId: actor.id,
@@ -56,6 +57,7 @@ export async function submitExpense(_prev: FormState, formData: FormData): Promi
     entityId: expense.id,
   });
   revalidatePath("/expenses");
+  revalidatePath("/approvals");
   return undefined;
 }
 
@@ -64,25 +66,29 @@ export async function cancelExpense(_prev: FormState, formData: FormData): Promi
   const id = z.string().uuid().safeParse(formData.get("id"));
   if (!id.success) return { error: "invalid_input" };
 
+  const employeeId = await getMyEmployeeId();
+  if (!employeeId) return { error: "no_employee" };
   const admin = createAdminClient();
-  const { data: employee } = await admin.from("employees").select("id").eq("profile_id", actor.id).single();
-  if (!employee) return { error: "generic" };
 
-  const { error } = await admin
+  const { data: cancelled, error } = await admin
     .from("expenses")
-    .update({ status: "rejected" })
-    .eq("id", id.data)
-    .eq("employee_id", employee.id)
-    .eq("status", "pending");
-  if (error) return { error: "generic" };
-
-  await admin
-    .from("approval_requests")
     .update({ status: "cancelled" })
-    .eq("entity_type", "expense")
-    .eq("entity_id", id.data)
-    .eq("status", "pending");
+    .eq("id", id.data)
+    .eq("employee_id", employeeId)
+    .eq("status", "pending")
+    .select("id");
+  if (error) return { error: "generic" };
+  if (!cancelled || cancelled.length === 0) return { error: "not_pending" };
 
+  await cancelApprovalFor("expense", id.data);
+  await logAudit({
+    actorId: actor.id,
+    actorUsername: actor.username,
+    action: "expense_cancelled",
+    entityType: "expenses",
+    entityId: id.data,
+  });
   revalidatePath("/expenses");
+  revalidatePath("/approvals");
   return undefined;
 }

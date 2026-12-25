@@ -6,6 +6,7 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const username = (process.env.INITIAL_ADMIN_USERNAME ?? "admin").toLowerCase();
 const password = process.env.INITIAL_ADMIN_PASSWORD;
 const domain = process.env.AUTH_EMAIL_DOMAIN ?? "users.internal";
+const employeeCode = process.env.INITIAL_ADMIN_EMPLOYEE_CODE ?? "ADMIN-001";
 
 if (!url || !key || !password) {
   console.error("Missing NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or INITIAL_ADMIN_PASSWORD in .env.local");
@@ -17,7 +18,9 @@ const admin = createClient(url, key, { auth: { autoRefreshToken: false, persistS
 async function main() {
   const { data: existing } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
   if (existing) {
-    console.log(`User "${username}" already exists. Nothing to do.`);
+    // Older seeds created no employee record: add one so attendance, leaves and approvals work
+    await ensureEmployee(existing.id);
+    console.log(`User "${username}" already exists.`);
     return;
   }
   const { data: role, error: roleErr } = await admin.from("roles").select("id").eq("key", "admin").single();
@@ -43,7 +46,24 @@ async function main() {
     await admin.auth.admin.deleteUser(created.user.id);
     throw pErr;
   }
+  await ensureEmployee(created.user.id);
   console.log(`Admin "${username}" created. You will be asked to change the password on first login.`);
+}
+
+async function ensureEmployee(profileId: string) {
+  const { data: emp } = await admin.from("employees").select("id").eq("profile_id", profileId).maybeSingle();
+  if (emp) return;
+  const { error } = await admin.from("employees").insert({
+    profile_id: profileId,
+    employee_code: employeeCode,
+    job_title: "System Administrator",
+    hire_date: new Date().toISOString().slice(0, 10),
+  });
+  if (error) {
+    console.warn(`Could not create the admin's employee record (${error.message}). Create it from Users -> admin.`);
+    return;
+  }
+  console.log(`Employee record ${employeeCode} linked to "${username}".`);
 }
 
 main().catch((e) => {

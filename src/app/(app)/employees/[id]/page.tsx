@@ -24,20 +24,24 @@ export default async function EmployeeDetailPage({
   ]);
 
   const supabase = await createClient();
+  const canEdit = perms.includes("employees.update");
+  // The department and manager pick lists are only needed by the edit form
+  const empty = Promise.resolve({ data: [] as never[] });
   const [{ data: employee }, { data: departments }, { data: managers }] = await Promise.all([
     supabase
       .from("employees")
       .select("*, profile:profiles(full_name_ar, full_name_en)")
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("departments").select("id, name_ar, name_en").eq("is_active", true).order("name_en"),
-    supabase.from("employees").select("id, employee_code, profile:profiles(full_name_ar, full_name_en)").neq("id", id).order("employee_code"),
+    canEdit ? supabase.from("departments").select("id, name_ar, name_en").eq("is_active", true).order("name_en") : empty,
+    canEdit
+      ? supabase.from("employees").select("id, employee_code, profile:profiles(full_name_ar, full_name_en)").neq("id", id).neq("status", "terminated").order("employee_code")
+      : empty,
   ]);
 
   if (!employee) notFound();
   const p = Array.isArray(employee.profile) ? employee.profile[0] : employee.profile;
   const name = p ? (locale === "ar" ? p.full_name_ar : p.full_name_en || p.full_name_ar) : employee.employee_code;
-  const canEdit = perms.includes("employees.update");
 
   return (
     <>

@@ -19,7 +19,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const { data: employee } = await supabase
     .from("employees")
-    .select("employee_code, job_title, hire_date, status, department:departments(name_ar, name_en)")
+    .select("employee_code, job_title, hire_date, status, department:departments!employees_department_id_fkey(name_ar, name_en)")
     .eq("profile_id", profile.id)
     .maybeSingle();
 

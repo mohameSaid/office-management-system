@@ -28,13 +28,14 @@ export async function saveExpenseType(_prev: FormState, formData: FormData): Pro
   if (id) {
     const { error } = await admin.from("expense_types").update(data).eq("id", id);
     if (error) return { error: "generic" };
-    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "expense_type_updated", entityType: "expense_types", entityId: id });
+    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "expense_type_updated", entityType: "expense_types", entityId: id, newValues: data });
   } else {
     const { error } = await admin.from("expense_types").insert(data);
     if (error) return { error: "generic" };
-    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "expense_type_created", entityType: "expense_types" });
+    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "expense_type_created", entityType: "expense_types", newValues: data });
   }
 
   revalidatePath("/expenses/types");
+  revalidatePath("/expenses");
   return undefined;
 }

@@ -48,7 +48,7 @@ export function EditEmployeeForm({
   return (
     <form action={action} className="max-w-2xl space-y-5">
       <input type="hidden" name="id" value={e.id!} />
-      {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+      {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
 
       <Card title={t("employees.personalInfo")}>
         <div className="grid gap-4 sm:grid-cols-2">

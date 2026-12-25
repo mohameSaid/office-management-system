@@ -3,9 +3,9 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/lib/auth/session";
+import { getMyEmployeeId, requirePermission } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
-import { createApprovalRequest } from "@/features/approvals/actions";
+import { cancelApprovalFor, openApprovalOrRollback } from "@/features/approvals/requests";
 
 export type FormState = { error?: string } | undefined;
 
@@ -26,14 +26,14 @@ export async function requestPermission(_prev: FormState, formData: FormData): P
   const duration_minutes = (eh * 60 + em) - (sh * 60 + sm);
   if (duration_minutes <= 0) return { error: "invalid_input" };
 
+  const employeeId = await getMyEmployeeId();
+  if (!employeeId) return { error: "no_employee" };
   const admin = createAdminClient();
-  const { data: employee } = await admin.from("employees").select("id").eq("profile_id", actor.id).single();
-  if (!employee) return { error: "generic" };
 
   const { data: pr, error } = await admin
     .from("permission_requests")
     .insert({
-      employee_id: employee.id,
+      employee_id: employeeId,
       date: parsed.data.date,
       start_time: parsed.data.start_time,
       end_time: parsed.data.end_time,
@@ -44,7 +44,8 @@ export async function requestPermission(_prev: FormState, formData: FormData): P
     .single();
   if (error || !pr) return { error: "generic" };
 
-  await createApprovalRequest("permission_request", pr.id, employee.id);
+  const failed = await openApprovalOrRollback("permission_requests", "permission_request", pr.id, employeeId);
+  if (failed) return failed;
 
   await logAudit({
     actorId: actor.id,
@@ -54,6 +55,7 @@ export async function requestPermission(_prev: FormState, formData: FormData): P
     entityId: pr.id,
   });
   revalidatePath("/permission-requests");
+  revalidatePath("/approvals");
   return undefined;
 }
 
@@ -62,13 +64,29 @@ export async function cancelPermissionRequest(_prev: FormState, formData: FormDa
   const id = z.string().uuid().safeParse(formData.get("id"));
   if (!id.success) return { error: "invalid_input" };
 
+  const employeeId = await getMyEmployeeId();
+  if (!employeeId) return { error: "no_employee" };
   const admin = createAdminClient();
-  const { data: employee } = await admin.from("employees").select("id").eq("profile_id", actor.id).single();
-  if (!employee) return { error: "generic" };
 
-  await admin.from("permission_requests").update({ status: "cancelled" }).eq("id", id.data).eq("employee_id", employee.id).eq("status", "pending");
-  await admin.from("approval_requests").update({ status: "cancelled" }).eq("entity_type", "permission_request").eq("entity_id", id.data).eq("status", "pending");
+  const { data: cancelled, error } = await admin
+    .from("permission_requests")
+    .update({ status: "cancelled" })
+    .eq("id", id.data)
+    .eq("employee_id", employeeId)
+    .eq("status", "pending")
+    .select("id");
+  if (error) return { error: "generic" };
+  if (!cancelled || cancelled.length === 0) return { error: "not_pending" };
 
+  await cancelApprovalFor("permission_request", id.data);
+  await logAudit({
+    actorId: actor.id,
+    actorUsername: actor.username,
+    action: "permission_request_cancelled",
+    entityType: "permission_requests",
+    entityId: id.data,
+  });
   revalidatePath("/permission-requests");
+  revalidatePath("/approvals");
   return undefined;
 }

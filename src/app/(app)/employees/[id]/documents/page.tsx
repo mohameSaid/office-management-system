@@ -15,18 +15,15 @@ export default async function EmployeeDocumentsPage({
   const [t, perms] = await Promise.all([getTranslations(), getMyPermissions()]);
 
   const supabase = await createClient();
-  const { data: employee } = await supabase
-    .from("employees")
-    .select("id, employee_code")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: employee }, { data: docs }] = await Promise.all([
+    supabase.from("employees").select("id, employee_code").eq("id", id).maybeSingle(),
+    supabase
+      .from("employee_documents")
+      .select("id, name, file_size, mime_type, created_at")
+      .eq("employee_id", id)
+      .order("created_at", { ascending: false }),
+  ]);
   if (!employee) notFound();
-
-  const { data: docs } = await supabase
-    .from("employee_documents")
-    .select("id, name, file_size, mime_type, created_at")
-    .eq("employee_id", id)
-    .order("created_at", { ascending: false });
 
   const canManage = perms.includes("employees.update");
 

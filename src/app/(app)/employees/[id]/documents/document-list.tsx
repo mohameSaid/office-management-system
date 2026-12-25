@@ -25,7 +25,7 @@ export function DocumentList({
       {canManage && (
         <Card title={t("employees.uploadDocument")}>
           <form action={action} className="space-y-4">
-            {state?.error && <Alert tone="red">{t(`errors.${state.error}`)}</Alert>}
+            {state?.error && <Alert tone="red">{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
             <Field label={t("employees.documentName")} required>
               <Input name="name" required />
             </Field>

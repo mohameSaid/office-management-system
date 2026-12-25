@@ -25,7 +25,8 @@ This document describes the Phase 1 database schema defined in `supabase/migrati
        │              │ profile_id (FK)  │       │ name_ar      │
        │              │ employee_code(UQ)│       │ name_en      │
        │              │ department_id(FK)│       │ is_active    │
-       │              │ manager_id (FK)──│──┐    └──────────────┘
+       │              │ manager_id (FK)──│──┐    │ manager_id   │
+       │              │                  │  │    └──────────────┘
        │              │ hire_date        │  │
        │              │ job_title        │  │ self-ref (N:1)
        │              │ status           │  │ employee → manager
@@ -113,6 +114,7 @@ This document describes the Phase 1 database schema defined in `supabase/migrati
 - `employees.profile_id` → `profiles.id` (1:1)
 - `employees.manager_id` → `employees.id` (self-referencing, nullable)
 - `employees.department_id` → `departments.id`
+- `departments.manager_id` → `employees.id` (nullable, `on delete set null`; migration 0003). The department's manager approves step 1 of the default workflows and sees the department's members through `my_team_ids()`
 - `salary_history.employee_id` → `employees.id`
 - `role_permissions` has a composite unique on `(role_id, permission_id)`
 

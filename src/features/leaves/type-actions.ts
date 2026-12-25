@@ -30,13 +30,14 @@ export async function saveLeaveType(_prev: FormState, formData: FormData): Promi
   if (id) {
     const { error } = await admin.from("leave_types").update(data).eq("id", id);
     if (error) return { error: "generic" };
-    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "leave_type_updated", entityType: "leave_types", entityId: id });
+    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "leave_type_updated", entityType: "leave_types", entityId: id, newValues: data });
   } else {
     const { error } = await admin.from("leave_types").insert(data);
     if (error) return { error: "generic" };
-    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "leave_type_created", entityType: "leave_types" });
+    await logAudit({ actorId: actor.id, actorUsername: actor.username, action: "leave_type_created", entityType: "leave_types", newValues: data });
   }
 
   revalidatePath("/leaves/types");
+  revalidatePath("/leaves");
   return undefined;
 }

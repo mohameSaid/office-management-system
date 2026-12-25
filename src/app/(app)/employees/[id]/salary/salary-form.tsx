@@ -12,7 +12,7 @@ export function SalaryForm({ employeeId }: { employeeId: string }) {
     <Card className="mb-5 max-w-xl border-t-2 border-t-primary-500">
       <form action={action} className="space-y-4">
         <input type="hidden" name="employee_id" value={employeeId} />
-        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("employees.baseSalary")}>
             <Input name="base_salary" type="text" inputMode="decimal" dir="ltr" required />

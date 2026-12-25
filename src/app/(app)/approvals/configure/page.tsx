@@ -1,48 +1,53 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/session";
+import { must } from "@/lib/supabase/query";
+import { displayName, one } from "@/lib/utils";
 import { PageHeader, Card, Badge } from "@/components/ui";
+import { WorkflowEditor } from "./workflow-editor";
 
 export default async function ApprovalConfigurePage() {
   await requirePermission("approvals.configure");
-  const [t, locale] = await Promise.all([getTranslations("approvals"), getLocale()]);
-  const supabase = await createClient();
+  const [t, tc, locale, supabase] = await Promise.all([getTranslations("approvals"), getTranslations("common"), getLocale(), createClient()]);
 
-  const { data: workflows } = await supabase
-    .from("approval_workflows")
-    .select("*")
-    .order("entity_type");
+  const [workflows, roles, people] = await Promise.all([
+    supabase.from("approval_workflows").select("*").order("entity_type").then((r) => must(r, "workflows") ?? []),
+    supabase.from("roles").select("key, name_ar, name_en").order("name_en").then((r) => r.data ?? []),
+    supabase
+      .from("employees")
+      .select("id, employee_code, profile:profiles(full_name_ar, full_name_en)")
+      .neq("status", "terminated")
+      .order("employee_code")
+      .then((r) => r.data ?? []),
+  ]);
+  const roleOptions = roles.map((r) => ({ value: r.key, label: locale === "ar" ? r.name_ar : r.name_en }));
+  const peopleOptions = people.map((p) => ({
+    value: p.id,
+    label: `${displayName(one(p.profile as unknown as { full_name_ar: string; full_name_en: string | null } | null), locale)} (${p.employee_code})`,
+  }));
 
   return (
     <>
       <PageHeader title={t("configure")} />
-      <div className="max-w-3xl space-y-4">
-        {(workflows ?? []).map((wf) => {
-          const steps = (wf.steps as { step: number; type: string; role_key?: string }[]) ?? [];
-          return (
-            <Card key={wf.id}>
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-semibold text-slate-900">
-                  {locale === "ar" ? wf.name_ar : wf.name_en}
-                </h3>
-                <Badge tone={wf.is_active ? "green" : "slate"}>
-                  {wf.is_active ? (locale === "ar" ? "نشط" : "Active") : (locale === "ar" ? "معطل" : "Inactive")}
-                </Badge>
+      <div className="max-w-4xl space-y-4">
+        {workflows.map((wf) => (
+          <Card key={wf.id}>
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-slate-900">{locale === "ar" ? wf.name_ar : wf.name_en}</h3>
+                <p className="text-xs text-slate-500">{t.has(`entities.${wf.entity_type}`) ? t(`entities.${wf.entity_type}`) : wf.entity_type}</p>
               </div>
-              <p className="mb-2 text-xs text-slate-500">{wf.entity_type}</p>
-              <div className="space-y-2">
-                {steps.map((s) => (
-                  <div key={s.step} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
-                    <Badge tone="blue">{t("stepN", { n: s.step })}</Badge>
-                    <span className="text-slate-700">
-                      {s.type === "manager" ? t("manager") : s.type === "role" ? `${t("role")}: ${s.role_key}` : t("specificUser")}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          );
-        })}
+              <Badge tone={wf.is_active ? "green" : "slate"}>{wf.is_active ? tc("active") : tc("inactive")}</Badge>
+            </div>
+            <WorkflowEditor
+              workflowId={wf.id}
+              initialSteps={(Array.isArray(wf.steps) ? wf.steps : []) as never[]}
+              isActive={wf.is_active}
+              roles={roleOptions}
+              people={peopleOptions}
+            />
+          </Card>
+        ))}
       </div>
     </>
   );

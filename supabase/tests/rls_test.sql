@@ -1,8 +1,9 @@
 -- =====================================================================
 -- RLS Test Suite for Office Management System (Phase 1)
 --
--- Usage: Run against a Supabase project with 0001_core.sql and
---        0002_seed.sql already applied.
+-- Usage: Run against a Supabase project (staging / local) with the
+--        migrations 0001_full_schema, 0002_perf_security and
+--        0003_department_managers already applied.
 --
 --   psql "$DATABASE_URL" -f supabase/tests/rls_test.sql
 --
@@ -394,6 +395,141 @@ begin
   perform set_role_permissions(v_emp_role, v_perm_ids);
 
   raise notice 'PASS: set_role_permissions test';
+end $$;
+
+-- =====================================================================
+-- 8b. Department manager (migration 0003)
+--     DM001 manages "Test Dept 2" (members: DM001, EMP003).
+--     EMP002 is in "Test Dept" and must stay invisible.
+-- =====================================================================
+reset role;
+select set_config('request.jwt.claims', '', true);
+
+do $$
+declare
+  v_dm_id      uuid := 'a0000000-0000-0000-0000-000000000006';
+  v_member_id  uuid := 'a0000000-0000-0000-0000-000000000007';
+  v_dm_emp     uuid := 'e0000000-0000-0000-0000-000000000006';
+  v_member_emp uuid := 'e0000000-0000-0000-0000-000000000007';
+  v_dept2      uuid := 'd0000000-0000-0000-0000-000000000002';
+  v_role_dm    uuid;
+  v_role_emp   uuid;
+  v_annual     uuid;
+  v_exp_type   uuid;
+begin
+  select id into v_role_dm  from roles where key = 'department_manager';
+  select id into v_role_emp from roles where key = 'employee';
+  if v_role_dm is null then raise exception 'FAIL: role department_manager missing (apply 0003)'; end if;
+
+  perform _test_create_user(v_dm_id,     'test_dm@users.internal');
+  perform _test_create_user(v_member_id, 'test_member@users.internal');
+  insert into profiles (id, username, full_name_ar, full_name_en, role_id) values
+    (v_dm_id,     'test_dm',     'مدير قسم اختبار', 'Test Dept Manager', v_role_dm),
+    (v_member_id, 'test_member', 'عضو قسم اختبار',  'Test Member',       v_role_emp);
+
+  insert into departments (id, name_ar, name_en) values (v_dept2, 'قسم اختبار 2', 'Test Dept 2');
+  insert into employees (id, profile_id, employee_code, department_id) values
+    (v_dm_emp,     v_dm_id,     'DM001',  v_dept2),
+    (v_member_emp, v_member_id, 'EMP003', v_dept2);
+  update departments set manager_id = v_dm_emp where id = v_dept2;
+
+  insert into salary_history (employee_id, base_salary, effective_from) values (v_member_emp, 7000, '2024-01-01');
+  insert into attendance_records (employee_id, date, status) values
+    (v_member_emp, current_date, 'present'),
+    ('e0000000-0000-0000-0000-000000000005', current_date, 'present');
+
+  select id into v_annual from leave_types order by created_at limit 1;
+  insert into leave_requests (employee_id, leave_type_id, start_date, end_date, days) values
+    (v_member_emp, v_annual, current_date + 7, current_date + 8, 2),
+    ('e0000000-0000-0000-0000-000000000005', v_annual, current_date + 7, current_date + 8, 2);
+
+  select id into v_exp_type from expense_types order by created_at limit 1;
+  if v_exp_type is null then
+    insert into expense_types (name_ar, name_en) values ('اختبار', 'Test type') returning id into v_exp_type;
+  end if;
+  insert into expenses (employee_id, expense_type_id, amount, date, description) values
+    (v_member_emp, v_exp_type, 50, current_date, 'rls test'),
+    ('e0000000-0000-0000-0000-000000000005', v_exp_type, 60, current_date, 'rls test');
+end $$;
+
+do $$
+declare v_cnt int;
+begin
+  perform set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000006","role":"authenticated"}', true);
+  perform set_config('role', 'authenticated', true);
+
+  select count(*) into v_cnt from public.my_managed_department_ids();
+  if v_cnt != 1 then raise exception 'FAIL: dept manager should manage 1 department, got %', v_cnt; end if;
+
+  -- Sees their department's members, not other departments
+  select count(*) into v_cnt from employees where employee_code = 'EMP003';
+  if v_cnt != 1 then raise exception 'FAIL: dept manager should see EMP003'; end if;
+  select count(*) into v_cnt from employees where employee_code = 'EMP002';
+  if v_cnt != 0 then raise exception 'FAIL: dept manager should NOT see EMP002 (other department)'; end if;
+  select count(*) into v_cnt from profiles where username = 'test_member';
+  if v_cnt != 1 then raise exception 'FAIL: dept manager should see the member profile'; end if;
+  select count(*) into v_cnt from profiles where username = 'test_emp2';
+  if v_cnt != 0 then raise exception 'FAIL: dept manager should NOT see test_emp2 profile'; end if;
+
+  -- Attendance, leaves, expenses: own department only
+  select count(*) into v_cnt from attendance_records where employee_id = 'e0000000-0000-0000-0000-000000000007';
+  if v_cnt != 1 then raise exception 'FAIL: dept manager should see member attendance, got %', v_cnt; end if;
+  select count(*) into v_cnt from attendance_records where employee_id = 'e0000000-0000-0000-0000-000000000005';
+  if v_cnt != 0 then raise exception 'FAIL: dept manager should NOT see EMP002 attendance'; end if;
+  select count(*) into v_cnt from leave_requests where employee_id = 'e0000000-0000-0000-0000-000000000007';
+  if v_cnt != 1 then raise exception 'FAIL: dept manager should see member leave requests'; end if;
+  select count(*) into v_cnt from leave_requests where employee_id = 'e0000000-0000-0000-0000-000000000005';
+  if v_cnt != 0 then raise exception 'FAIL: dept manager should NOT see EMP002 leave requests'; end if;
+  select count(*) into v_cnt from expenses where employee_id = 'e0000000-0000-0000-0000-000000000007';
+  if v_cnt != 1 then raise exception 'FAIL: dept manager should see member expenses (expenses.view_team)'; end if;
+  select count(*) into v_cnt from expenses where employee_id = 'e0000000-0000-0000-0000-000000000005';
+  if v_cnt != 0 then raise exception 'FAIL: dept manager should NOT see EMP002 expenses'; end if;
+
+  -- No salaries
+  select count(*) into v_cnt from salary_history where employee_id = 'e0000000-0000-0000-0000-000000000007';
+  if v_cnt != 0 then raise exception 'FAIL: dept manager should NOT see member salary'; end if;
+
+  -- Cannot escalate their own role through profiles (column-level grants, 0002)
+  begin
+    update profiles set role_id = (select id from roles where key = 'admin') where id = 'a0000000-0000-0000-0000-000000000006';
+    raise exception 'FAIL: dept manager could change their own role_id';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Cannot forge attendance directly (no self insert policy, 0002)
+  begin
+    insert into attendance_records (employee_id, date, status) values ('e0000000-0000-0000-0000-000000000006', current_date - 1, 'present');
+    raise exception 'FAIL: dept manager could insert attendance directly';
+  exception when insufficient_privilege then null;
+  end;
+
+  raise notice 'PASS: Department manager scoping tests';
+end $$;
+
+-- A plain employee cannot escalate either
+do $$
+begin
+  perform set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000004","role":"authenticated"}', true);
+  perform set_config('role', 'authenticated', true);
+  begin
+    update profiles set role_id = (select id from roles where key = 'admin') where id = 'a0000000-0000-0000-0000-000000000004';
+    raise exception 'FAIL: employee could change their own role_id';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: Profile role escalation blocked';
+end $$;
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+
+do $$
+begin
+  delete from expenses where description = 'rls test';
+  update departments set manager_id = null where name_en = 'Test Dept 2';
+  delete from employees where employee_code in ('DM001', 'EMP003');
+  delete from departments where name_en = 'Test Dept 2';
+  delete from profiles where username in ('test_dm', 'test_member');
+  delete from auth.users where email in ('test_dm@users.internal', 'test_member@users.internal');
 end $$;
 
 -- =====================================================================

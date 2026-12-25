@@ -16,7 +16,7 @@ export function EditUserForm({ profile, roles }: { profile: Profile; roles: Role
     <Card className="max-w-2xl">
       <form action={action} className="space-y-4">
         <input type="hidden" name="id" value={profile.id} />
-        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("users.fullNameAr")}>
             <Input name="full_name_ar" required defaultValue={profile.full_name_ar} />

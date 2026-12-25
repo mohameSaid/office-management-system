@@ -14,18 +14,22 @@ export async function initializeBalances(_prev: FormState, formData: FormData): 
   if (!year.success) return { error: "invalid_input" };
 
   const admin = createAdminClient();
-  const { data: employees } = await admin.from("employees").select("id").eq("status", "active");
-  const { data: leaveTypes } = await admin.from("leave_types").select("id, annual_balance").eq("is_active", true);
-
+  const [{ data: employees }, { data: leaveTypes }] = await Promise.all([
+    admin.from("employees").select("id").in("status", ["active", "on_leave"]),
+    admin.from("leave_types").select("id, annual_balance").eq("is_active", true),
+  ]);
   if (!employees || !leaveTypes) return { error: "generic" };
 
-  for (const emp of employees) {
-    for (const lt of leaveTypes) {
-      await admin.from("leave_balances").upsert(
-        { employee_id: emp.id, leave_type_id: lt.id, year: year.data, total: lt.annual_balance },
-        { onConflict: "employee_id,leave_type_id,year" },
-      );
-    }
+  // One bulk upsert per chunk instead of one request per employee x type.
+  // Existing rows keep their used days and adjustment; only the entitlement is reset.
+  const rows = employees.flatMap((emp) =>
+    leaveTypes.map((lt) => ({ employee_id: emp.id, leave_type_id: lt.id, year: year.data, total: lt.annual_balance })),
+  );
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await admin
+      .from("leave_balances")
+      .upsert(rows.slice(i, i + 500), { onConflict: "employee_id,leave_type_id,year" });
+    if (error) return { error: "generic" };
   }
 
   await logAudit({
@@ -36,6 +40,7 @@ export async function initializeBalances(_prev: FormState, formData: FormData): 
     newValues: { year: year.data, employees: employees.length, types: leaveTypes.length },
   });
   revalidatePath("/leaves/balances");
+  revalidatePath("/leaves");
   return undefined;
 }
 
@@ -70,5 +75,6 @@ export async function adjustBalance(_prev: FormState, formData: FormData): Promi
     newValues: parsed.data,
   });
   revalidatePath("/leaves/balances");
+  revalidatePath("/leaves");
   return undefined;
 }

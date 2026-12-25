@@ -7,32 +7,35 @@ function redirectTo(request: NextRequest, path: string, from: NextResponse) {
   return res;
 }
 
+/**
+ * Only refreshes/verifies the session and gates signed-out users.
+ * Profile checks (inactive, must change password) happen in requireUser(),
+ * which reuses the single get_session_context() call the layout already makes,
+ * so there is no extra database query per request here.
+ */
 export async function middleware(request: NextRequest) {
-  const { supabase, user, getResponse } = await updateSession(request);
+  const { supabase, userId, getResponse } = await updateSession(request);
   const path = request.nextUrl.pathname;
   const isLogin = path === "/login";
 
-  if (!user) {
+  if (!userId) {
     return isLogin ? getResponse() : redirectTo(request, "/login", getResponse());
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_active, must_change_password")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (!profile || !profile.is_active) {
-    await supabase.auth.signOut();
-    return redirectTo(request, "/login?error=inactive", getResponse());
+  if (isLogin) {
+    // requireUser() sends deactivated users here: end their session and show the message
+    if (request.nextUrl.searchParams.get("error") === "inactive") {
+      await supabase.auth.signOut();
+      return getResponse();
+    }
+    return redirectTo(request, "/dashboard", getResponse());
   }
-  if (profile.must_change_password && path !== "/change-password") {
-    return redirectTo(request, "/change-password", getResponse());
-  }
-  if (isLogin || path === "/") return redirectTo(request, "/dashboard", getResponse());
+  if (path === "/") return redirectTo(request, "/dashboard", getResponse());
   return getResponse();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health|api/cron).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/health|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|css|js|map)$).*)",
+  ],
 };

@@ -18,7 +18,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
         {t("common.appName")}
       </p>
       <form action={action} className="space-y-5">
-        {error && <Alert>{t(`errors.${error}`)}</Alert>}
+        {error && <Alert>{t.has(`errors.${error}`) ? t(`errors.${error}`) : t("errors.generic")}</Alert>}
         <Field label={t("auth.username")}>
           <Input name="username" autoComplete="username" autoCapitalize="none" required dir="ltr" className="py-2.5" />
         </Field>

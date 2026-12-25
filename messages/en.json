@@ -22,7 +22,18 @@
     "forbiddenText": "You don't have permission to access this page.",
     "backToDashboard": "Back to dashboard",
     "saving": "Saving...",
-    "delete": "Delete"
+    "delete": "Delete",
+    "employee": "Employee",
+    "status": "Status",
+    "errorTitle": "Something went wrong",
+    "errorText": "This page couldn't be loaded. Try again, and contact an administrator if it keeps happening.",
+    "errorReference": "Reference",
+    "tryAgain": "Try again",
+    "noEmployeeRecord": "No employee record is linked to your account, so there is nothing to show here yet. Ask HR to create your employee record.",
+    "viewAll": "View all",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "Withdraw this request? Approvers will no longer see it.",
+    "edit": "Edit"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -42,7 +53,9 @@
     "expenses": "Expenses",
     "payroll": "Payroll",
     "reports": "Reports",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "myDepartment": "My department",
+    "payslips": "My payslips"
   },
   "auth": {
     "username": "Username",
@@ -65,7 +78,21 @@
     "password_mismatch": "Passwords do not match.",
     "forbidden": "You are not allowed to perform this action.",
     "generic": "Something went wrong.",
-    "file_too_large": "File is too large. Maximum size is 10 MB."
+    "file_too_large": "File is too large. Maximum size is 10 MB.",
+    "no_employee": "No employee record is linked to your account. Contact HR.",
+    "self_approval": "You can't approve your own request.",
+    "not_pending": "This request was already decided or is no longer pending.",
+    "no_workflow": "No active approval workflow exists for this request type. Contact an administrator.",
+    "overlap": "Another leave request overlaps these dates.",
+    "max_days_exceeded": "The number of days exceeds the maximum allowed for this leave type.",
+    "insufficient_balance": "Insufficient leave balance.",
+    "max_amount_exceeded": "Amount exceeds the maximum limit.",
+    "invalid_status": "This action isn't allowed in the current status.",
+    "no_employees": "There are no active employees to calculate payroll for.",
+    "period_exists": "This period already exists.",
+    "gps_required": "Location is required to check in. Allow location access and try again.",
+    "photo_required": "A photo is required to check in.",
+    "already_assigned": "This employee is already assigned to this client."
   },
   "dashboard": {
     "welcome": "Welcome",
@@ -79,7 +106,15 @@
     "quickEmployees": "View employees",
     "quickSettings": "Settings",
     "quickAudit": "Audit log",
-    "recentActivity": "Recent activity"
+    "recentActivity": "Recent activity",
+    "myDepartment": "My department",
+    "openDepartment": "Open",
+    "queueWaiting": "{n, plural, one {# request is} other {# requests are}} waiting for your approval",
+    "deptHeadcount": "Members",
+    "deptPresent": "Present today",
+    "deptLate": "Late today",
+    "deptOnLeave": "On leave today",
+    "deptNotCheckedIn": "Not checked in"
   },
   "users": {
     "title": "Users",
@@ -98,7 +133,11 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "edit": "Edit",
-    "done": "Action completed."
+    "done": "Action completed.",
+    "employeeRecordTitle": "Employee record",
+    "employeeRecordHint": "This user has no employee record, so they can't use attendance, leaves, expenses or approvals. Create one to link them.",
+    "createEmployeeRecord": "Create employee record",
+    "linkedEmployee": "Linked employee record:"
   },
   "employees": {
     "title": "Employees",
@@ -133,7 +172,8 @@
     "fileSize": "Size",
     "uploadDate": "Upload date",
     "noDocuments": "No documents yet.",
-    "download": "Download"
+    "download": "Download",
+    "allDepartments": "All departments"
   },
   "departments": {
     "title": "Departments",
@@ -142,7 +182,34 @@
     "status": "Status",
     "add": "Add department",
     "edit": "Edit",
-    "noDepartments": "No departments yet."
+    "noDepartments": "No departments yet.",
+    "manager": "Manager",
+    "managerHint": "An Employee-role user assigned here becomes Department Manager automatically, and reverts when they manage no department.",
+    "noManager": "No manager",
+    "members": "Members",
+    "editTitle": "Edit department",
+    "headcount": "Members",
+    "presentToday": "Present",
+    "lateToday": "Late",
+    "onLeaveToday": "On leave",
+    "notCheckedIn": "Not checked in",
+    "pendingApprovals": "Pending requests",
+    "viewAttendance": "Attendance log",
+    "viewLeaves": "Leave requests",
+    "viewApprovals": "Approvals",
+    "membersToday": "Members today",
+    "noMembers": "No employees in this department yet.",
+    "todayStatus": "Today",
+    "todayStatuses": {
+      "present": "Present",
+      "late": "Late",
+      "remote": "Remote",
+      "half_day": "Half day",
+      "absent": "Absent",
+      "on_leave": "On leave",
+      "not_checked_in": "Not checked in",
+      "day_off": "Day off"
+    }
   },
   "profile": {
     "title": "My profile",
@@ -220,6 +287,57 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "cancelled": "Cancelled"
+    },
+    "myQueue": "My queue",
+    "allRequests": "All requests",
+    "waitingForYou": "Waiting for your decision",
+    "myDecisions": "Your recent decisions",
+    "request": "Request",
+    "requester": "Requester",
+    "details": "Details",
+    "step": "Step",
+    "submitted": "Submitted",
+    "decision": "Your decision",
+    "statusLabel": "Status",
+    "daysN": "{n} days",
+    "minutesN": "{n} min",
+    "stepTypes": {
+      "department_manager": "Department manager",
+      "manager": "Direct manager",
+      "role": "Role",
+      "specific_user": "Specific person"
+    },
+    "entities": {
+      "leave_request": "Leave request",
+      "expense": "Expense claim",
+      "permission_request": "Permission request"
+    },
+    "actions": {
+      "approve": "Approved",
+      "reject": "Rejected",
+      "return": "Returned"
+    },
+    "stepType": "Step type",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "addStep": "Add step",
+    "fallbackHint": "If a step has no one who can approve (for example the department has no manager, or the requester is the approver), the request goes to an administrator.",
+    "delegations": "Approval delegations",
+    "delegationsHint": "Let a colleague approve requests on your behalf for a period, for example while you are on leave.",
+    "createDelegation": "Create delegation",
+    "delegate": "Delegate to",
+    "delegator": "On behalf of",
+    "delegationScope": "Request type",
+    "allRequestTypes": "All request types",
+    "from": "From",
+    "to": "To",
+    "noDelegations": "No delegations yet.",
+    "endDelegation": "End",
+    "delegationStates": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "expired": "Expired",
+      "ended": "Ended"
     }
   },
   "attendance": {
@@ -262,8 +380,27 @@
     "errors": {
       "generic": "Something went wrong. Make sure the attendance module is set up.",
       "already_checked_in": "You have already checked in today.",
-      "not_checked_in": "You have not checked in yet."
-    }
+      "not_checked_in": "You have not checked in yet.",
+      "no_employee": "No employee record is linked to your account. Contact HR.",
+      "invalid_input": "The submitted data is invalid.",
+      "gps_required": "Location is required to check in. Allow location access and try again.",
+      "photo_required": "A photo is required to check in.",
+      "file_too_large": "The photo is too large."
+    },
+    "employee": "Employee",
+    "department": "Department",
+    "from": "From",
+    "to": "To",
+    "photo": "Photo",
+    "photoHint": "Take a selfie to confirm your check-in.",
+    "locationReady": "Location captured.",
+    "locating": "Getting your location…",
+    "locationFailed": "Could not get your location.",
+    "retry": "Retry",
+    "workingRemotely": "I'm working remotely today",
+    "addRecord": "Add record",
+    "edit": "Edit",
+    "notes": "Notes"
   },
   "leaves": {
     "title": "Leaves",
@@ -302,8 +439,26 @@
     "errors": {
       "invalid_input": "Invalid input.",
       "insufficient_balance": "Insufficient leave balance.",
-      "generic": "Something went wrong."
-    }
+      "generic": "Something went wrong.",
+      "no_employee": "No employee record is linked to your account. Contact HR.",
+      "overlap": "Another leave request overlaps these dates.",
+      "max_days_exceeded": "The number of days exceeds the maximum allowed for this leave type.",
+      "no_workflow": "No active approval workflow exists for this request type. Contact an administrator.",
+      "not_pending": "This request was already decided or is no longer pending.",
+      "forbidden": "You are not allowed to perform this action."
+    },
+    "adjustment": "Adjustment",
+    "teamLeaves": "Team leave requests",
+    "initializeTitle": "Initialize balances",
+    "initializeHint": "Creates the year's balance for every active employee and leave type from the type's annual balance. Existing balances are not changed.",
+    "initialize": "Initialize",
+    "year": "Year",
+    "noBalances": "No balances for this year.",
+    "noBalancesHint": "Use \"Initialize balances\" to create them.",
+    "maxConsecutiveDays": "Max consecutive days",
+    "noLimitHint": "Leave empty for no limit.",
+    "name": "Name",
+    "noTypes": "No leave types yet."
   },
   "permissionRequests": {
     "title": "Permission Requests",
@@ -326,8 +481,13 @@
     },
     "errors": {
       "invalid_input": "Invalid input.",
-      "generic": "Something went wrong."
-    }
+      "generic": "Something went wrong.",
+      "no_employee": "No employee record is linked to your account. Contact HR.",
+      "no_workflow": "No active approval workflow exists for this request type. Contact an administrator.",
+      "not_pending": "This request was already decided or is no longer pending.",
+      "forbidden": "You are not allowed to perform this action."
+    },
+    "teamRequests": "Team permission requests"
   },
   "clients": {
     "title": "Clients",
@@ -359,8 +519,17 @@
     },
     "errors": {
       "invalid_input": "Invalid input.",
-      "generic": "Something went wrong."
-    }
+      "generic": "Something went wrong.",
+      "already_assigned": "This employee is already assigned to this client."
+    },
+    "new": "New client",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "assign": "Assign",
+    "edit": "Edit",
+    "endDate": "End Date",
+    "ended": "Ended",
+    "notes": "Notes"
   },
   "workproof": {
     "title": "Work Proof",
@@ -377,7 +546,9 @@
     "myEntries": "My Entries",
     "errors": {
       "invalid_input": "Invalid input.",
-      "generic": "Something went wrong."
+      "generic": "Something went wrong.",
+      "no_employee": "No employee record is linked to your account. Contact HR.",
+      "forbidden": "You are not allowed to perform this action."
     }
   },
   "expenses": {
@@ -409,12 +580,17 @@
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
-      "reimbursed": "Reimbursed"
+      "reimbursed": "Reimbursed",
+      "cancelled": "Cancelled"
     },
     "errors": {
       "invalid_input": "Invalid input.",
       "max_amount_exceeded": "Amount exceeds the maximum limit.",
-      "generic": "Something went wrong."
+      "generic": "Something went wrong.",
+      "no_employee": "No employee record is linked to your account. Contact HR.",
+      "no_workflow": "No active approval workflow exists for this request type. Contact an administrator.",
+      "not_pending": "This request was already decided or is no longer pending.",
+      "forbidden": "You are not allowed to perform this action."
     }
   },
   "payroll": {
@@ -464,14 +640,21 @@
       "invalid_input": "Invalid input.",
       "period_exists": "Period already exists.",
       "invalid_status": "Invalid period status.",
-      "generic": "Something went wrong."
-    }
+      "generic": "Something went wrong.",
+      "no_employees": "There are no active employees to calculate payroll for.",
+      "forbidden": "You are not allowed to perform this action."
+    },
+    "save": "Save",
+    "myPayslips": "My payslips",
+    "myPayslipsHint": "Pay slips appear here once payroll for the month is approved.",
+    "noPayslips": "No pay slips yet."
   },
   "notifications": {
     "title": "Notifications",
     "empty": "No notifications.",
     "markAllRead": "Mark all as read",
-    "view": "View"
+    "view": "View",
+    "markRead": "Mark as read"
   },
   "reports": {
     "title": "Reports",
@@ -492,7 +675,10 @@
       "payroll": "Payroll Summary",
       "expense": "Expense Summary",
       "roster": "Employee Roster"
-    }
+    },
+    "selectPeriod": "Select a payroll month",
+    "department": "Department",
+    "allDepartments": "All departments"
   },
   "audit": {
     "title": "Audit Log",
@@ -502,6 +688,25 @@
     "entity": "Entity",
     "details": "Details",
     "filter": "Filter by entity type",
-    "all": "All"
+    "all": "All",
+    "apply": "Apply"
+  },
+  "subnav": {
+    "myAttendance": "My attendance",
+    "attendanceLog": "Attendance log",
+    "myLeaves": "My leaves",
+    "leaveBalances": "Balances",
+    "leaveTypes": "Leave types",
+    "approvalQueue": "Approvals",
+    "approvalWorkflows": "Workflows",
+    "myWorkproof": "My work proof",
+    "workproofReview": "Review",
+    "myExpenses": "My expenses",
+    "expenseReview": "Review",
+    "expenseTypes": "Expense types",
+    "teamLeaves": "Team",
+    "myPermissionRequests": "My requests",
+    "teamPermissionRequests": "Team",
+    "approvalDelegations": "Delegations"
   }
 }

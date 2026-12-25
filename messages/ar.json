@@ -22,7 +22,18 @@
     "forbiddenText": "ليس لديك صلاحية للوصول إلى هذه الصفحة.",
     "backToDashboard": "العودة للوحة التحكم",
     "saving": "جارٍ الحفظ...",
-    "delete": "حذف"
+    "delete": "حذف",
+    "employee": "الموظف",
+    "status": "الحالة",
+    "errorTitle": "حدث خطأ ما",
+    "errorText": "تعذر تحميل هذه الصفحة. حاول مرة أخرى، وتواصل مع مدير النظام إذا تكررت المشكلة.",
+    "errorReference": "المرجع",
+    "tryAgain": "حاول مرة أخرى",
+    "noEmployeeRecord": "لا يوجد سجل موظف مرتبط بحسابك، لذلك لا توجد بيانات لعرضها هنا بعد. اطلب من الموارد البشرية إنشاء سجل الموظف الخاص بك.",
+    "viewAll": "عرض الكل",
+    "withdraw": "سحب الطلب",
+    "withdrawConfirm": "هل تريد سحب هذا الطلب؟ لن يظهر للمعتمدين بعد ذلك.",
+    "edit": "تعديل"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -42,7 +53,9 @@
     "expenses": "المصروفات",
     "payroll": "المرتبات",
     "reports": "التقارير",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "myDepartment": "قسمي",
+    "payslips": "قسائم راتبي"
   },
   "auth": {
     "username": "اسم المستخدم",
@@ -65,7 +78,21 @@
     "password_mismatch": "كلمتا المرور غير متطابقتين.",
     "forbidden": "ليس لديك صلاحية لهذا الإجراء.",
     "generic": "حدث خطأ غير متوقع.",
-    "file_too_large": "الملف كبير جداً. الحد الأقصى 10 ميجابايت."
+    "file_too_large": "الملف كبير جداً. الحد الأقصى 10 ميجابايت.",
+    "no_employee": "لا يوجد سجل موظف مرتبط بحسابك. تواصل مع الموارد البشرية.",
+    "self_approval": "لا يمكنك اعتماد طلبك الخاص.",
+    "not_pending": "تم البت في هذا الطلب بالفعل أو لم يعد قيد الانتظار.",
+    "no_workflow": "لا توجد دورة اعتماد مفعلة لهذا النوع من الطلبات. تواصل مع مدير النظام.",
+    "overlap": "يوجد طلب إجازة آخر يتداخل مع هذه التواريخ.",
+    "max_days_exceeded": "عدد الأيام يتجاوز الحد الأقصى المسموح به لهذا النوع.",
+    "insufficient_balance": "رصيد الإجازات غير كافٍ.",
+    "max_amount_exceeded": "المبلغ يتجاوز الحد الأقصى.",
+    "invalid_status": "لا يمكن تنفيذ هذا الإجراء في الحالة الحالية.",
+    "no_employees": "لا يوجد موظفون نشطون لاحتساب المرتبات.",
+    "period_exists": "هذه الفترة موجودة بالفعل.",
+    "gps_required": "يلزم تحديد الموقع لتسجيل الحضور. اسمح بالوصول إلى الموقع ثم أعد المحاولة.",
+    "photo_required": "يلزم التقاط صورة لتسجيل الحضور.",
+    "already_assigned": "هذا الموظف معيّن لهذا العميل بالفعل."
   },
   "dashboard": {
     "welcome": "مرحباً",
@@ -79,7 +106,15 @@
     "quickEmployees": "عرض الموظفين",
     "quickSettings": "الإعدادات",
     "quickAudit": "سجل العمليات",
-    "recentActivity": "النشاط الأخير"
+    "recentActivity": "النشاط الأخير",
+    "myDepartment": "قسمي",
+    "openDepartment": "فتح",
+    "queueWaiting": "{n, plural, one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}} بانتظار موافقتك",
+    "deptHeadcount": "الأعضاء",
+    "deptPresent": "حاضرون اليوم",
+    "deptLate": "متأخرون اليوم",
+    "deptOnLeave": "في إجازة اليوم",
+    "deptNotCheckedIn": "لم يسجلوا الحضور"
   },
   "users": {
     "title": "المستخدمون",
@@ -98,7 +133,11 @@
     "deactivate": "تعطيل",
     "activate": "تفعيل",
     "edit": "تعديل",
-    "done": "تم تنفيذ الإجراء."
+    "done": "تم تنفيذ الإجراء.",
+    "employeeRecordTitle": "سجل الموظف",
+    "employeeRecordHint": "هذا المستخدم ليس له سجل موظف، لذلك لا يمكنه استخدام الحضور أو الإجازات أو المصروفات أو الاعتمادات. أنشئ سجلًا لربطه.",
+    "createEmployeeRecord": "إنشاء سجل موظف",
+    "linkedEmployee": "سجل الموظف المرتبط:"
   },
   "employees": {
     "title": "الموظفون",
@@ -133,7 +172,8 @@
     "fileSize": "الحجم",
     "uploadDate": "تاريخ الرفع",
     "noDocuments": "لا توجد مستندات بعد.",
-    "download": "تحميل"
+    "download": "تحميل",
+    "allDepartments": "كل الأقسام"
   },
   "departments": {
     "title": "الأقسام",
@@ -142,7 +182,34 @@
     "status": "الحالة",
     "add": "إضافة قسم",
     "edit": "تعديل",
-    "noDepartments": "لا توجد أقسام بعد."
+    "noDepartments": "لا توجد أقسام بعد.",
+    "manager": "المدير",
+    "managerHint": "المستخدم بدور موظف الذي يُعيَّن هنا يصبح مدير قسم تلقائيًا، ويعود موظفًا عندما لا يدير أي قسم.",
+    "noManager": "بدون مدير",
+    "members": "الأعضاء",
+    "editTitle": "تعديل القسم",
+    "headcount": "الأعضاء",
+    "presentToday": "حاضر",
+    "lateToday": "متأخر",
+    "onLeaveToday": "في إجازة",
+    "notCheckedIn": "لم يسجل الحضور",
+    "pendingApprovals": "طلبات معلقة",
+    "viewAttendance": "سجل الحضور",
+    "viewLeaves": "طلبات الإجازة",
+    "viewApprovals": "الاعتمادات",
+    "membersToday": "الأعضاء اليوم",
+    "noMembers": "لا يوجد موظفون في هذا القسم بعد.",
+    "todayStatus": "اليوم",
+    "todayStatuses": {
+      "present": "حاضر",
+      "late": "متأخر",
+      "remote": "عن بُعد",
+      "half_day": "نصف يوم",
+      "absent": "غائب",
+      "on_leave": "في إجازة",
+      "not_checked_in": "لم يسجل الحضور",
+      "day_off": "يوم عطلة"
+    }
   },
   "profile": {
     "title": "ملفي الشخصي",
@@ -220,6 +287,57 @@
       "approved": "مقبول",
       "rejected": "مرفوض",
       "cancelled": "ملغي"
+    },
+    "myQueue": "طلبات بانتظاري",
+    "allRequests": "كل الطلبات",
+    "waitingForYou": "بانتظار قرارك",
+    "myDecisions": "قراراتك الأخيرة",
+    "request": "الطلب",
+    "requester": "مقدم الطلب",
+    "details": "التفاصيل",
+    "step": "المرحلة",
+    "submitted": "تاريخ التقديم",
+    "decision": "قرارك",
+    "statusLabel": "الحالة",
+    "daysN": "{n} يوم",
+    "minutesN": "{n} دقيقة",
+    "stepTypes": {
+      "department_manager": "مدير القسم",
+      "manager": "المدير المباشر",
+      "role": "دور",
+      "specific_user": "شخص محدد"
+    },
+    "entities": {
+      "leave_request": "طلب إجازة",
+      "expense": "طلب مصروف",
+      "permission_request": "طلب إذن"
+    },
+    "actions": {
+      "approve": "موافقة",
+      "reject": "رفض",
+      "return": "إعادة"
+    },
+    "stepType": "نوع الخطوة",
+    "moveUp": "تحريك لأعلى",
+    "moveDown": "تحريك لأسفل",
+    "addStep": "إضافة خطوة",
+    "fallbackHint": "إذا لم يوجد من يمكنه الموافقة في خطوة ما (مثلاً لا يوجد مدير للقسم، أو مقدم الطلب هو نفسه المعتمِد)، يُحال الطلب إلى مسؤول النظام.",
+    "delegations": "تفويضات الموافقة",
+    "delegationsHint": "اسمح لزميل بالموافقة على الطلبات نيابةً عنك لفترة محددة، مثلاً أثناء إجازتك.",
+    "createDelegation": "إنشاء تفويض",
+    "delegate": "التفويض إلى",
+    "delegator": "نيابةً عن",
+    "delegationScope": "نوع الطلب",
+    "allRequestTypes": "جميع أنواع الطلبات",
+    "from": "من",
+    "to": "إلى",
+    "noDelegations": "لا توجد تفويضات بعد.",
+    "endDelegation": "إنهاء",
+    "delegationStates": {
+      "active": "نشط",
+      "scheduled": "مجدول",
+      "expired": "منتهي المدة",
+      "ended": "منتهي"
     }
   },
   "attendance": {
@@ -262,8 +380,27 @@
     "errors": {
       "generic": "حدث خطأ. تأكد من إعداد نظام الحضور.",
       "already_checked_in": "لقد سجلت حضورك بالفعل اليوم.",
-      "not_checked_in": "لم تسجل حضورك بعد."
-    }
+      "not_checked_in": "لم تسجل حضورك بعد.",
+      "no_employee": "لا يوجد سجل موظف مرتبط بحسابك. تواصل مع الموارد البشرية.",
+      "invalid_input": "البيانات المدخلة غير صحيحة.",
+      "gps_required": "يلزم تحديد الموقع لتسجيل الحضور. اسمح بالوصول إلى الموقع ثم أعد المحاولة.",
+      "photo_required": "يلزم التقاط صورة لتسجيل الحضور.",
+      "file_too_large": "حجم الصورة كبير جداً."
+    },
+    "employee": "الموظف",
+    "department": "القسم",
+    "from": "من",
+    "to": "إلى",
+    "photo": "الصورة",
+    "photoHint": "التقط صورة شخصية لتأكيد تسجيل حضورك.",
+    "locationReady": "تم تحديد الموقع.",
+    "locating": "جارٍ تحديد موقعك…",
+    "locationFailed": "تعذّر تحديد موقعك.",
+    "retry": "إعادة المحاولة",
+    "workingRemotely": "أعمل عن بُعد اليوم",
+    "addRecord": "إضافة سجل",
+    "edit": "تعديل",
+    "notes": "ملاحظات"
   },
   "leaves": {
     "title": "الإجازات",
@@ -302,8 +439,26 @@
     "errors": {
       "invalid_input": "بيانات غير صحيحة.",
       "insufficient_balance": "رصيد الإجازات غير كافٍ.",
-      "generic": "حدث خطأ غير متوقع."
-    }
+      "generic": "حدث خطأ غير متوقع.",
+      "no_employee": "لا يوجد سجل موظف مرتبط بحسابك. تواصل مع الموارد البشرية.",
+      "overlap": "يوجد طلب إجازة آخر يتداخل مع هذه التواريخ.",
+      "max_days_exceeded": "عدد الأيام يتجاوز الحد الأقصى المسموح به لهذا النوع.",
+      "no_workflow": "لا توجد دورة اعتماد مفعلة لهذا النوع من الطلبات. تواصل مع مدير النظام.",
+      "not_pending": "تم البت في هذا الطلب بالفعل أو لم يعد قيد الانتظار.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء."
+    },
+    "adjustment": "التعديل",
+    "teamLeaves": "طلبات إجازة الفريق",
+    "initializeTitle": "تهيئة الأرصدة",
+    "initializeHint": "ينشئ رصيد السنة لكل موظف نشط ولكل نوع إجازة بناءً على الرصيد السنوي للنوع. لا تتغير الأرصدة الموجودة.",
+    "initialize": "تهيئة",
+    "year": "السنة",
+    "noBalances": "لا توجد أرصدة لهذه السنة.",
+    "noBalancesHint": "استخدم \"تهيئة الأرصدة\" لإنشائها.",
+    "maxConsecutiveDays": "أقصى عدد أيام متتالية",
+    "noLimitHint": "اتركه فارغاً لعدم وجود حد.",
+    "name": "الاسم",
+    "noTypes": "لا توجد أنواع إجازات بعد."
   },
   "permissionRequests": {
     "title": "طلبات الاستئذان",
@@ -326,8 +481,13 @@
     },
     "errors": {
       "invalid_input": "بيانات غير صحيحة.",
-      "generic": "حدث خطأ غير متوقع."
-    }
+      "generic": "حدث خطأ غير متوقع.",
+      "no_employee": "لا يوجد سجل موظف مرتبط بحسابك. تواصل مع الموارد البشرية.",
+      "no_workflow": "لا توجد دورة اعتماد مفعلة لهذا النوع من الطلبات. تواصل مع مدير النظام.",
+      "not_pending": "تم البت في هذا الطلب بالفعل أو لم يعد قيد الانتظار.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء."
+    },
+    "teamRequests": "طلبات أذونات الفريق"
   },
   "clients": {
     "title": "العملاء",
@@ -359,8 +519,17 @@
     },
     "errors": {
       "invalid_input": "بيانات غير صحيحة.",
-      "generic": "حدث خطأ غير متوقع."
-    }
+      "generic": "حدث خطأ غير متوقع.",
+      "already_assigned": "هذا الموظف معيّن لهذا العميل بالفعل."
+    },
+    "new": "عميل جديد",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "assign": "تعيين",
+    "edit": "تعديل",
+    "endDate": "تاريخ الانتهاء",
+    "ended": "منتهي",
+    "notes": "ملاحظات"
   },
   "workproof": {
     "title": "إثبات العمل",
@@ -377,7 +546,9 @@
     "myEntries": "سجلاتي",
     "errors": {
       "invalid_input": "بيانات غير صحيحة.",
-      "generic": "حدث خطأ غير متوقع."
+      "generic": "حدث خطأ غير متوقع.",
+      "no_employee": "لا يوجد سجل موظف مرتبط بحسابك. تواصل مع الموارد البشرية.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء."
     }
   },
   "expenses": {
@@ -409,12 +580,17 @@
       "pending": "معلق",
       "approved": "مقبول",
       "rejected": "مرفوض",
-      "reimbursed": "تم الصرف"
+      "reimbursed": "تم الصرف",
+      "cancelled": "ملغي"
     },
     "errors": {
       "invalid_input": "بيانات غير صحيحة.",
       "max_amount_exceeded": "المبلغ يتجاوز الحد الأقصى.",
-      "generic": "حدث خطأ غير متوقع."
+      "generic": "حدث خطأ غير متوقع.",
+      "no_employee": "لا يوجد سجل موظف مرتبط بحسابك. تواصل مع الموارد البشرية.",
+      "no_workflow": "لا توجد دورة اعتماد مفعلة لهذا النوع من الطلبات. تواصل مع مدير النظام.",
+      "not_pending": "تم البت في هذا الطلب بالفعل أو لم يعد قيد الانتظار.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء."
     }
   },
   "payroll": {
@@ -464,14 +640,21 @@
       "invalid_input": "بيانات غير صحيحة.",
       "period_exists": "الفترة موجودة بالفعل.",
       "invalid_status": "حالة الفترة غير صالحة.",
-      "generic": "حدث خطأ غير متوقع."
-    }
+      "generic": "حدث خطأ غير متوقع.",
+      "no_employees": "لا يوجد موظفون نشطون لاحتساب المرتبات.",
+      "forbidden": "غير مسموح لك بتنفيذ هذا الإجراء."
+    },
+    "save": "حفظ",
+    "myPayslips": "قسائم راتبي",
+    "myPayslipsHint": "تظهر قسائم الراتب هنا بعد اعتماد رواتب الشهر.",
+    "noPayslips": "لا توجد قسائم راتب بعد."
   },
   "notifications": {
     "title": "الإشعارات",
     "empty": "لا توجد إشعارات.",
     "markAllRead": "تعليم الكل كمقروء",
-    "view": "عرض"
+    "view": "عرض",
+    "markRead": "تعليم كمقروء"
   },
   "reports": {
     "title": "التقارير",
@@ -492,7 +675,10 @@
       "payroll": "ملخص المرتبات",
       "expense": "ملخص المصروفات",
       "roster": "كشف الموظفين"
-    }
+    },
+    "selectPeriod": "اختر شهر المرتبات",
+    "department": "القسم",
+    "allDepartments": "كل الأقسام"
   },
   "audit": {
     "title": "سجل العمليات",
@@ -502,6 +688,25 @@
     "entity": "الكيان",
     "details": "التفاصيل",
     "filter": "تصفية بنوع الكيان",
-    "all": "الكل"
+    "all": "الكل",
+    "apply": "تطبيق"
+  },
+  "subnav": {
+    "myAttendance": "حضوري",
+    "attendanceLog": "سجل الحضور",
+    "myLeaves": "إجازاتي",
+    "leaveBalances": "الأرصدة",
+    "leaveTypes": "أنواع الإجازات",
+    "approvalQueue": "الاعتمادات",
+    "approvalWorkflows": "دورات الاعتماد",
+    "myWorkproof": "إثبات عملي",
+    "workproofReview": "المراجعة",
+    "myExpenses": "مصروفاتي",
+    "expenseReview": "المراجعة",
+    "expenseTypes": "أنواع المصروفات",
+    "teamLeaves": "الفريق",
+    "myPermissionRequests": "طلباتي",
+    "teamPermissionRequests": "الفريق",
+    "approvalDelegations": "التفويضات"
   }
 }

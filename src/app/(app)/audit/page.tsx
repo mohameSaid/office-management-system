@@ -1,16 +1,25 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/session";
-import { Badge, PageHeader, TableWrap } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { must } from "@/lib/supabase/query";
+import { getOfficeTimezone } from "@/lib/settings/get-setting";
+import { Badge, Button, PageHeader, Select, TableWrap } from "@/components/ui";
 
 const PAGE = 50;
-const ENTITIES = ["auth", "profiles", "employees", "roles", "role_permissions", "settings", "setting_versions", "salary_history", "departments"];
+/** Every table with an audit trigger (0001 schema) plus app-level "auth" events. */
+const ENTITIES = [
+  "auth", "profiles", "employees", "salary_history", "roles", "role_permissions", "user_permission_overrides",
+  "settings", "setting_versions", "departments", "employee_documents",
+  "approval_workflows", "approval_requests", "approval_actions", "approval_delegations",
+  "attendance_records", "leave_types", "leave_balances", "leave_requests", "permission_requests",
+  "clients", "client_assignments", "work_proof_entries", "expense_types", "expenses",
+  "payroll_periods", "payroll_entries",
+];
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ page?: string; entity?: string }> }) {
   await requirePermission("audit.view");
-  const [sp, t] = await Promise.all([searchParams, getTranslations("audit")]);
+  const [sp, t, locale, tz] = await Promise.all([searchParams, getTranslations("audit"), getLocale(), getOfficeTimezone()]);
   const page = Math.max(1, Number(sp.page) || 1);
   const entity = ENTITIES.includes(sp.entity ?? "") ? sp.entity : undefined;
 
@@ -21,14 +30,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     .order("id", { ascending: false })
     .range((page - 1) * PAGE, page * PAGE);
   if (entity) q = q.eq("entity_type", entity);
-  const { data } = await q;
-  const rows = data ?? [];
+  const rows = must(await q, "audit") ?? [];
+  const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { dateStyle: "short", timeStyle: "medium", timeZone: tz });
   const hasNext = rows.length > PAGE;
   const qs = (p: number) => `?page=${p}${entity ? `&entity=${entity}` : ""}`;
 
   const actionTone = (a: string) => {
-    if (a === "create") return "green" as const;
-    if (a === "delete") return "red" as const;
+    if (a === "create" || a === "insert" || a.endsWith("_created")) return "green" as const;
+    if (a === "delete" || a.endsWith("_deleted")) return "red" as const;
     return "blue" as const;
   };
 
@@ -36,30 +45,16 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title={t("title")} />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-slate-500">{t("filter")}:</span>
-        <Link
-          href="/audit"
-          className={cn(
-            "rounded-full px-3 py-1 text-sm font-medium transition-colors",
-            !entity ? "bg-primary-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
-          )}
-        >
-          {t("all")}
-        </Link>
-        {ENTITIES.map((e) => (
-          <Link
-            key={e}
-            href={`/audit?entity=${e}`}
-            className={cn(
-              "rounded-full px-3 py-1 text-sm font-medium transition-colors",
-              entity === e ? "bg-primary-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
-            )}
-          >
-            {e}
-          </Link>
-        ))}
-      </div>
+      <form method="get" className="mb-5 flex flex-wrap items-center gap-2">
+        <label htmlFor="entity" className="text-sm text-slate-500">{t("filter")}:</label>
+        <Select id="entity" name="entity" defaultValue={entity ?? ""} className="w-64" dir="ltr">
+          <option value="">{t("all")}</option>
+          {ENTITIES.map((e) => (
+            <option key={e} value={e}>{e}</option>
+          ))}
+        </Select>
+        <Button type="submit" variant="secondary" size="sm">{t("apply")}</Button>
+      </form>
 
       <TableWrap>
         <table className="w-full text-sm">
@@ -73,7 +68,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <tbody className="divide-y divide-slate-100">
             {rows.slice(0, PAGE).map((r) => (
               <tr key={r.id} className="align-top transition-colors hover:bg-slate-50/50">
-                <td className="whitespace-nowrap px-4 py-3 text-slate-400" dir="ltr">{new Date(r.created_at).toLocaleString()}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-slate-400" dir="ltr">{fmt.format(new Date(r.created_at))}</td>
                 <td className="px-4 py-3 font-medium" dir="ltr">{r.actor_username ?? "system"}</td>
                 <td className="px-4 py-3"><Badge tone={actionTone(r.action)}>{r.action}</Badge></td>
                 <td className="px-4 py-3 text-slate-600" dir="ltr">{r.entity_type}{r.entity_id ? ` · ${String(r.entity_id).slice(0, 8)}` : ""}</td>

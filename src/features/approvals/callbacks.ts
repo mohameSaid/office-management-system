@@ -1,48 +1,64 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type ApprovalCallback = (entityId: string, action: "approved" | "rejected") => Promise<void>;
+type Outcome = "approved" | "rejected";
+type ApprovalCallback = (entityId: string, outcome: Outcome, actorEmployeeId: string) => Promise<void>;
 
-async function handleLeaveResult(entityId: string, action: "approved" | "rejected") {
+const decided = (outcome: Outcome, actorEmployeeId: string) => ({
+  status: outcome,
+  approved_by: outcome === "approved" ? actorEmployeeId : null,
+  approved_at: outcome === "approved" ? new Date().toISOString() : null,
+});
+
+async function handleLeaveResult(entityId: string, outcome: Outcome, actorEmployeeId: string) {
   const admin = createAdminClient();
-  if (action === "approved") {
-    const { data: lr } = await admin
-      .from("leave_requests")
-      .select("employee_id, leave_type_id, days")
-      .eq("id", entityId)
-      .single();
-    if (lr) {
-      await admin.from("leave_requests").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", entityId);
-      const year = new Date().getFullYear();
-      const { data: bal } = await admin
-        .from("leave_balances")
-        .select("used")
-        .match({ employee_id: lr.employee_id, leave_type_id: lr.leave_type_id, year })
-        .single();
-      if (bal) {
-        await admin
-          .from("leave_balances")
-          .update({ used: Number(bal.used) + Number(lr.days) })
-          .match({ employee_id: lr.employee_id, leave_type_id: lr.leave_type_id, year });
-      }
-    }
-  } else {
-    await admin.from("leave_requests").update({ status: "rejected" }).eq("id", entityId);
+  const { data: lr } = await admin
+    .from("leave_requests")
+    .update(decided(outcome, actorEmployeeId))
+    .eq("id", entityId)
+    .eq("status", "pending")
+    .select("employee_id, leave_type_id, days, start_date")
+    .maybeSingle();
+  if (!lr || outcome !== "approved") return;
+  await deductLeaveBalance(lr);
+}
+
+/** Adds an approved leave's days to `used`, in the balance of the leave's own year (not the current year). */
+export async function deductLeaveBalance(lr: { employee_id: string; leave_type_id: string; days: number | string; start_date: string }) {
+  const admin = createAdminClient();
+  const year = Number(String(lr.start_date).slice(0, 4));
+  const match = { employee_id: lr.employee_id, leave_type_id: lr.leave_type_id, year };
+  const { data: bal } = await admin.from("leave_balances").select("used").match(match).maybeSingle();
+  if (bal) {
+    await admin.from("leave_balances").update({ used: Number(bal.used) + Number(lr.days) }).match(match);
   }
 }
 
-async function handleExpenseResult(entityId: string, action: "approved" | "rejected") {
+async function handleExpenseResult(entityId: string, outcome: Outcome, actorEmployeeId: string) {
   const admin = createAdminClient();
-  await admin.from("expenses").update({ status: action, approved_at: action === "approved" ? new Date().toISOString() : null }).eq("id", entityId);
+  await admin.from("expenses").update(decided(outcome, actorEmployeeId)).eq("id", entityId).eq("status", "pending");
 }
 
-async function handlePermissionRequestResult(entityId: string, action: "approved" | "rejected") {
+async function handlePermissionRequestResult(entityId: string, outcome: Outcome, actorEmployeeId: string) {
   const admin = createAdminClient();
-  await admin.from("permission_requests").update({ status: action, approved_at: action === "approved" ? new Date().toISOString() : null }).eq("id", entityId);
+  await admin.from("permission_requests").update(decided(outcome, actorEmployeeId)).eq("id", entityId).eq("status", "pending");
 }
 
 export const APPROVAL_CALLBACKS: Record<string, ApprovalCallback> = {
   leave_request: handleLeaveResult,
   expense: handleExpenseResult,
   permission_request: handlePermissionRequestResult,
+};
+
+/** Where the requester follows up on each entity type. */
+export const ENTITY_LINKS: Record<string, string> = {
+  leave_request: "/leaves",
+  expense: "/expenses",
+  permission_request: "/permission-requests",
+};
+
+export const ENTITY_LABELS: Record<string, { ar: string; en: string }> = {
+  leave_request: { ar: "طلب إجازة", en: "Leave request" },
+  expense: { ar: "طلب مصروف", en: "Expense claim" },
+  permission_request: { ar: "طلب إذن", en: "Permission request" },
 };

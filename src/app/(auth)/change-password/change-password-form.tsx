@@ -12,7 +12,7 @@ export function ChangePasswordForm() {
     <Card title={t("auth.changePasswordTitle")}>
       <form action={action} className="space-y-4">
         <p className="text-sm text-slate-600">{t("auth.changePasswordHint")}</p>
-        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <Field label={t("auth.newPassword")}>
           <Input name="password" type="password" autoComplete="new-password" required dir="ltr" />
         </Field>

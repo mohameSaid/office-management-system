@@ -16,7 +16,7 @@ export function ExpenseForm({ expenseTypes }: { expenseTypes: { id: string; name
         <Receipt className="h-5 w-5 text-primary-600" />
         <h3 className="font-semibold text-slate-900">{t("submitExpense")}</h3>
       </div>
-      {state?.error && <Alert tone="red" className="mb-4">{t(`errors.${state.error}`)}</Alert>}
+      {state?.error && <Alert tone="red" className="mb-4">{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
       <form action={action} className="space-y-4">
         <Field label={t("type")}>
           <Select name="expense_type_id" required>

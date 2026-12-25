@@ -13,7 +13,7 @@ export function PayrollCreateForm() {
   return (
     <Card>
       <h3 className="font-semibold text-slate-900 mb-4">{t("createPeriod")}</h3>
-      {state?.error && <Alert tone="red" className="mb-4">{t(`errors.${state.error}`)}</Alert>}
+      {state?.error && <Alert tone="red" className="mb-4">{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
       <form action={action} className="flex items-end gap-4">
         <Field label={t("month")}>
           <Input name="month" type="number" min={1} max={12} defaultValue={now.getMonth() + 1} required />

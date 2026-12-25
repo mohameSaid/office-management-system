@@ -1,44 +1,44 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePermission } from "@/lib/auth/session";
+import { getMyEmployeeId, requirePermission } from "@/lib/auth/session";
+import { getOfficeTimezone } from "@/lib/settings/get-setting";
+import { must } from "@/lib/supabase/query";
+import { timeInTz, todayInTz } from "@/lib/time";
+import { NoEmployeeNotice } from "@/components/no-employee-notice";
 import { PageHeader, Card, Badge, EmptyState, TableWrap, StatCard } from "@/components/ui";
 import { Clock } from "lucide-react";
 import { CheckInOutForm } from "./checkin-form";
+import { getCheckInRules } from "@/features/attendance/rules";
 
 export default async function AttendancePage() {
-  const actor = await requirePermission("attendance.checkin", "attendance.view_own");
-  const [t, locale] = await Promise.all([getTranslations("attendance"), getLocale()]);
-  const supabase = await createClient();
+  await requirePermission("attendance.checkin", "attendance.view_own");
+  const [t, employeeId, tz, rules, supabase] = await Promise.all([
+    getTranslations("attendance"),
+    getMyEmployeeId(),
+    getOfficeTimezone(),
+    getCheckInRules(),
+    createClient(),
+  ]);
 
-  const { data: employee } = await supabase
-    .from("employees")
-    .select("id")
-    .eq("profile_id", actor.id)
-    .maybeSingle();
-
-  const today = new Date().toISOString().slice(0, 10);
+  // Office-local dates (the server usually runs in UTC)
+  const today = todayInTz(tz);
   const monthStart = today.slice(0, 7) + "-01";
+  const fmtTime = (iso: string | null) => (iso ? timeInTz(new Date(iso), tz) : "-");
 
-  let todayRecord = null;
-  let monthRecords: { date: string; check_in: string | null; check_out: string | null; status: string; late_minutes: number; overtime_minutes: number }[] = [];
-
-  if (employee) {
-    const { data: tr } = await supabase
-      .from("attendance_records")
-      .select("id, check_in, check_out, status, late_minutes")
-      .eq("employee_id", employee.id)
-      .eq("date", today)
-      .maybeSingle();
-    todayRecord = tr;
-
-    const { data: mr } = await supabase
-      .from("attendance_records")
-      .select("date, check_in, check_out, status, late_minutes, overtime_minutes")
-      .eq("employee_id", employee.id)
-      .gte("date", monthStart)
-      .order("date", { ascending: false });
-    monthRecords = mr ?? [];
-  }
+  type MonthRow = { date: string; check_in: string | null; check_out: string | null; status: string; late_minutes: number; overtime_minutes: number };
+  // Month rows include today's row, so one query serves both
+  const monthRecords: MonthRow[] = employeeId
+    ? (must(
+        await supabase
+          .from("attendance_records")
+          .select("date, check_in, check_out, status, late_minutes, overtime_minutes")
+          .eq("employee_id", employeeId)
+          .gte("date", monthStart)
+          .order("date", { ascending: false }),
+        "attendance",
+      ) ?? [])
+    : [];
+  const todayRecord = monthRecords.find((r) => r.date === today) ?? null;
 
   const totalPresent = monthRecords.filter((r) => ["present", "late", "remote"].includes(r.status)).length;
   const totalAbsent = monthRecords.filter((r) => r.status === "absent").length;
@@ -55,28 +55,31 @@ export default async function AttendancePage() {
   return (
     <>
       <PageHeader title={t("title")} />
+      {!employeeId && <NoEmployeeNotice />}
 
       <Card className="mb-6 max-w-md">
         <h3 className="mb-3 font-semibold text-slate-900">{t("today")}</h3>
-        {todayRecord ? (
+        {!employeeId ? (
+          <p className="text-sm text-slate-500">{t("notCheckedIn")}</p>
+        ) : todayRecord ? (
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2">
               <Badge tone={statusTone(todayRecord.status)}>{t(`statuses.${todayRecord.status}`)}</Badge>
             </div>
             <p className="text-slate-600">
-              {t("checkedInAt")}: {todayRecord.check_in ? new Date(todayRecord.check_in).toLocaleTimeString() : "-"}
+              {t("checkedInAt")}: <span dir="ltr">{fmtTime(todayRecord.check_in)}</span>
             </p>
             {!todayRecord.check_out && <CheckInOutForm mode="out" />}
             {todayRecord.check_out && (
               <p className="text-slate-600">
-                {t("checkOutTime")}: {new Date(todayRecord.check_out).toLocaleTimeString()}
+                {t("checkOutTime")}: <span dir="ltr">{fmtTime(todayRecord.check_out)}</span>
               </p>
             )}
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-slate-500">{t("notCheckedIn")}</p>
-            <CheckInOutForm mode="in" />
+            <CheckInOutForm mode="in" rules={rules} />
           </div>
         )}
       </Card>
@@ -107,8 +110,8 @@ export default async function AttendancePage() {
               {monthRecords.map((r) => (
                 <tr key={r.date} className="transition-colors hover:bg-slate-50/50">
                   <td className="px-4 py-3 font-medium">{r.date}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.check_in ? new Date(r.check_in).toLocaleTimeString() : "-"}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.check_out ? new Date(r.check_out).toLocaleTimeString() : "-"}</td>
+                  <td className="px-4 py-3 text-slate-600" dir="ltr">{fmtTime(r.check_in)}</td>
+                  <td className="px-4 py-3 text-slate-600" dir="ltr">{fmtTime(r.check_out)}</td>
                   <td className="px-4 py-3"><Badge tone={statusTone(r.status)}>{t(`statuses.${r.status}`)}</Badge></td>
                   <td className="px-4 py-3 text-slate-600">{r.late_minutes > 0 ? r.late_minutes : "-"}</td>
                 </tr>

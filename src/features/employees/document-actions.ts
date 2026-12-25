@@ -3,7 +3,8 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
+import { requirePermission, requireUser } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 
 export type DocFormState = { error?: string } | undefined;
@@ -57,18 +58,22 @@ export async function uploadDocument(_prev: DocFormState, formData: FormData): P
 }
 
 export async function getDocumentDownloadUrl(docId: string): Promise<{ url?: string; error?: string }> {
-  await requirePermission("employees.view_all", "employees.view_team");
+  await requireUser();
   const id = z.string().uuid().safeParse(docId);
   if (!id.success) return { error: "invalid_input" };
 
-  const admin = createAdminClient();
-  const { data: doc } = await admin
+  // Read the row through RLS first: it decides whether this user may see the
+  // document (HR, the employee's manager, or the employee). Only then sign the
+  // URL with the service role (the bucket is private).
+  const supabase = await createClient();
+  const { data: doc } = await supabase
     .from("employee_documents")
     .select("file_path")
     .eq("id", id.data)
-    .single();
-  if (!doc) return { error: "generic" };
+    .maybeSingle();
+  if (!doc) return { error: "forbidden" };
 
+  const admin = createAdminClient();
   const { data, error } = await admin.storage
     .from("employee-documents")
     .createSignedUrl(doc.file_path, 300);

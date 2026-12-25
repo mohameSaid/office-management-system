@@ -13,7 +13,7 @@ export function PermissionRequestForm() {
   return (
     <Card title={t("request")}>
       <form action={action} className="space-y-4">
-        {state?.error && <Alert>{state.error}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         <Field label={t("date")} required>
           <Input name="date" type="date" required dir="ltr" />
         </Field>

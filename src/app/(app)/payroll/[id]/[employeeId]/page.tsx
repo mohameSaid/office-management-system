@@ -1,28 +1,40 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { requirePermission } from "@/lib/auth/session";
+import { redirect } from "next/navigation";
+import { getMyEmployeeId, getMyPermissions, requireUser } from "@/lib/auth/session";
+import { must } from "@/lib/supabase/query";
+import { displayName, formatMoney, monthLabel, one } from "@/lib/utils";
 import { PageHeader, Card, StatCard } from "@/components/ui";
 
 export default async function PaySlipPage({ params }: { params: Promise<{ id: string; employeeId: string }> }) {
-  await requirePermission("payroll.view", "payroll.run");
+  await requireUser();
   const { id, employeeId } = await params;
-  const [t, locale] = await Promise.all([getTranslations("payroll"), getLocale()]);
-  const supabase = await createClient();
+  const [permissions, myEmployeeId] = await Promise.all([getMyPermissions(), getMyEmployeeId()]);
+  // Payroll staff see every slip; everyone else only their own (RLS payroll_entries_own enforces it too)
+  const isPayroll = permissions.includes("payroll.view") || permissions.includes("payroll.run");
+  if (!isPayroll && employeeId !== myEmployeeId) redirect("/forbidden");
 
-  const { data: period } = await supabase.from("payroll_periods").select("month, year").eq("id", id).single();
-  const { data: entry } = await supabase
-    .from("payroll_entries")
-    .select("*, employee:employees(full_name_ar, full_name_en, employee_code)")
-    .eq("period_id", id)
-    .eq("employee_id", employeeId)
-    .single();
+  const [t, locale, supabase] = await Promise.all([getTranslations("payroll"), getLocale(), createClient()]);
+  const [periodRes, entryRes] = await Promise.all([
+    supabase.from("payroll_periods").select("month, year, status").eq("id", id).maybeSingle(),
+    supabase
+      .from("payroll_entries")
+      .select("*, employee:employees(employee_code, profile:profiles(full_name_ar, full_name_en))")
+      .eq("period_id", id)
+      .eq("employee_id", employeeId)
+      .maybeSingle(),
+  ]);
+  const period = must(periodRes, "payroll.slip.period");
+  const entry = must(entryRes, "payroll.slip.entry");
 
   if (!period || !entry) return <div className="p-6">{t("notFound")}</div>;
+  // Employees only see their slip once the payroll is approved
+  if (!isPayroll && period.status !== "approved" && period.status !== "closed") return <div className="p-6">{t("notFound")}</div>;
 
-  const emp = entry.employee as { full_name_ar: string; full_name_en: string | null; employee_code: string } | null;
-  const name = emp ? (locale === "ar" ? emp.full_name_ar : (emp.full_name_en || emp.full_name_ar)) : "-";
-  const monthName = new Date(period.year, period.month - 1).toLocaleString(locale === "ar" ? "ar" : "en", { month: "long", year: "numeric" });
-  const fmt = (n: number) => Number(n).toLocaleString(locale === "ar" ? "ar-EG" : "en-US", { minimumFractionDigits: 2 });
+  const emp = one(entry.employee as { employee_code: string; profile: unknown } | null);
+  const name = displayName(one(emp?.profile as { full_name_ar: string; full_name_en: string | null } | null), locale);
+  const monthName = monthLabel(period.year, period.month, locale);
+  const fmt = (n: number) => formatMoney(n, locale);
 
   const rows: [string, string, "normal" | "green" | "red"][] = [
     [t("baseSalary"), fmt(entry.base_salary), "normal"],

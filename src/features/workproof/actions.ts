@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requirePermission } from "@/lib/auth/session";
+import { getMyEmployeeId, requirePermission } from "@/lib/auth/session";
 import { logAudit } from "@/lib/audit";
 
 export type FormState = { error?: string } | undefined;
@@ -20,25 +20,25 @@ export async function submitWorkProof(_prev: FormState, formData: FormData): Pro
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid_input" };
 
-  const admin = createAdminClient();
-  const { data: employee } = await admin.from("employees").select("id").eq("profile_id", actor.id).single();
-  if (!employee) return { error: "generic" };
+  const employeeId = await getMyEmployeeId();
+  if (!employeeId) return { error: "no_employee" };
 
-  const { error } = await admin.from("work_proof_entries").insert({
-    employee_id: employee.id,
+  const admin = createAdminClient();
+  const { data: entry, error } = await admin.from("work_proof_entries").insert({
+    employee_id: employeeId,
     date: parsed.data.date,
     client_id: parsed.data.client_id || null,
     hours: parsed.data.hours,
     description: parsed.data.description,
-  });
-  if (error) return { error: "generic" };
+  }).select("id").single();
+  if (error || !entry) return { error: "generic" };
 
   await logAudit({
     actorId: actor.id,
     actorUsername: actor.username,
     action: "workproof_submitted",
     entityType: "work_proof_entries",
-    entityId: employee.id,
+    entityId: entry.id,
   });
   revalidatePath("/workproof");
   return undefined;

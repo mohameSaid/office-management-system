@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getMyPermissions, requirePermission } from "@/lib/auth/session";
+import { must } from "@/lib/supabase/query";
+import { one, sanitizeSearch } from "@/lib/utils";
 import { resetPassword, toggleActive } from "@/features/users/actions";
 import { Alert, Badge, Button, Input, Select, PageHeader, TableWrap, EmptyState } from "@/components/ui";
 import { ConfirmForm } from "@/components/confirm-dialog";
@@ -19,7 +21,6 @@ type Row = {
   role: { name_ar: string; name_en: string } | { name_ar: string; name_en: string }[] | null;
   employee: { employee_code: string } | { employee_code: string }[] | null;
 };
-const one = <T,>(v: T | T[] | null) => (Array.isArray(v) ? v[0] : v);
 
 export default async function UsersPage({
   searchParams,
@@ -39,15 +40,16 @@ export default async function UsersPage({
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
 
-  if (sp.q) {
-    query = query.or(`username.ilike.%${sp.q}%,full_name_ar.ilike.%${sp.q}%,full_name_en.ilike.%${sp.q}%`);
+  const q = sanitizeSearch(sp.q);
+  if (q) {
+    query = query.or(`username.ilike.%${q}%,full_name_ar.ilike.%${q}%,full_name_en.ilike.%${q}%`);
   }
   if (sp.status === "active") query = query.eq("is_active", true);
   else if (sp.status === "inactive") query = query.eq("is_active", false);
 
-  const { data, count } = await query;
-  const rows = (data ?? []) as Row[];
-  const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
+  const res = await query;
+  const rows = must(res, "users.list") as unknown as Row[];
+  const totalPages = Math.ceil((res.count ?? 0) / PAGE_SIZE);
 
   const filterParams: Record<string, string> = {};
   if (sp.q) filterParams.q = sp.q;
@@ -71,7 +73,7 @@ export default async function UsersPage({
 
       <div className="mb-4 space-y-3">
         {sp.ok && <Alert tone="green">{t("users.done")}</Alert>}
-        {sp.error && <Alert>{t(`errors.${sp.error}`)}</Alert>}
+        {sp.error && <Alert>{t.has(`errors.${sp.error}`) ? t(`errors.${sp.error}`) : t("errors.generic")}</Alert>}
       </div>
 
       <form className="mb-5 flex flex-wrap items-center gap-3">

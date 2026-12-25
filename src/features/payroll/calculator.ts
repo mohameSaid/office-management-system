@@ -1,14 +1,26 @@
-import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { countWorkingDays } from "@/lib/time";
 
-export type PayrollInput = {
-  employeeId: string;
-  baseSalary: number;
-  month: number;
-  year: number;
+// Pure payroll math: no database access, so it can be unit-tested.
+// runPayroll (actions.ts) loads the data for all employees in a few batched
+// queries and calls computePayrollEntry once per employee.
+
+export type PayrollRules = {
   workingDays: number[];
-  workHoursMin: number;
+  /** Scheduled minutes per working day (end time - start time). */
+  workMinutesPerDay: number;
   graceMinutes: number;
+  /** payroll.automatic_deductions_enabled: when off, deductions are reported as counts but cost nothing. */
+  deductionsEnabled: boolean;
+  overtimeMultiplier?: number;
+};
+
+export type PayrollData = {
+  baseSalary: number;
+  attendance: { status: string; late_minutes: number | null; overtime_minutes: number | null }[];
+  /** Approved unpaid leaves overlapping the month (may start before or end after it). */
+  unpaidLeaves: { start_date: string; end_date: string; days: number }[];
+  /** Approved, not yet reimbursed expenses to pay with this month. */
+  expenses: { amount: number }[];
 };
 
 export type PayrollResult = {
@@ -30,105 +42,71 @@ export type PayrollResult = {
   net: number;
 };
 
-export async function calculatePayroll(input: PayrollInput): Promise<PayrollResult> {
-  const admin = createAdminClient();
+const round = (n: number) => Math.round(n * 100) / 100;
+const maxDate = (a: string, b: string) => (a > b ? a : b);
+const minDate = (a: string, b: string) => (a < b ? a : b);
 
-  const startDate = `${input.year}-${String(input.month).padStart(2, "0")}-01`;
-  const endDate = new Date(input.year, input.month, 0).toISOString().split("T")[0];
-
-  let totalWorkingDays = 0;
-  const d = new Date(startDate);
-  const end = new Date(endDate);
-  while (d <= end) {
-    if (input.workingDays.includes(d.getDay())) totalWorkingDays++;
-    d.setDate(d.getDate() + 1);
-  }
-
-  const dailyRate = totalWorkingDays > 0 ? input.baseSalary / totalWorkingDays : 0;
-  const minuteRate = input.workHoursMin > 0 ? dailyRate / input.workHoursMin : 0;
-
-  const { data: attendance } = await admin
-    .from("attendance_records")
-    .select("date, status, late_minutes, early_leave_minutes, overtime_minutes")
-    .eq("employee_id", input.employeeId)
-    .gte("date", startDate)
-    .lte("date", endDate);
+export function computePayrollEntry(month: { start: string; end: string }, rules: PayrollRules, data: PayrollData): PayrollResult {
+  const workingDays = countWorkingDays(month.start, month.end, rules.workingDays);
+  const dailyRate = workingDays > 0 ? data.baseSalary / workingDays : 0;
+  const minuteRate = rules.workMinutesPerDay > 0 ? dailyRate / rules.workMinutesPerDay : 0;
 
   let presentDays = 0;
   let absentDays = 0;
   let lateDays = 0;
-  let totalLateMinutes = 0;
-  let totalOvertimeMinutes = 0;
-
-  for (const rec of attendance ?? []) {
-    if (rec.status === "present" || rec.status === "remote" || rec.status === "late") {
+  let lateMinutes = 0;
+  let overtimeMinutes = 0;
+  for (const rec of data.attendance) {
+    if (rec.status === "present" || rec.status === "remote" || rec.status === "late" || rec.status === "half_day") {
       presentDays++;
       if (rec.status === "late") lateDays++;
     } else if (rec.status === "absent") {
       absentDays++;
     }
-    totalLateMinutes += Number(rec.late_minutes ?? 0);
-    totalOvertimeMinutes += Number(rec.overtime_minutes ?? 0);
+    lateMinutes += Number(rec.late_minutes ?? 0);
+    overtimeMinutes += Number(rec.overtime_minutes ?? 0);
   }
 
-  const attendanceDeductions = round(absentDays * dailyRate + Math.max(0, totalLateMinutes - input.graceMinutes * lateDays) * minuteRate);
-
-  const { data: unpaidLeaves } = await admin
-    .from("leave_requests")
-    .select("days, leave_type:leave_types(is_paid)")
-    .eq("employee_id", input.employeeId)
-    .eq("status", "approved")
-    .gte("start_date", startDate)
-    .lte("start_date", endDate);
-
+  // Unpaid leave counts only the working days that fall inside this month
   let leaveDaysUnpaid = 0;
-  for (const lr of unpaidLeaves ?? []) {
-    const lt = lr.leave_type as unknown as { is_paid: boolean } | null;
-    if (lt && !lt.is_paid) leaveDaysUnpaid += Number(lr.days);
+  for (const lr of data.unpaidLeaves) {
+    const from = maxDate(lr.start_date, month.start);
+    const to = minDate(lr.end_date, month.end);
+    if (from > to) continue;
+    leaveDaysUnpaid += Math.min(countWorkingDays(from, to, rules.workingDays), Number(lr.days));
   }
-  const leaveDeductions = round(leaveDaysUnpaid * dailyRate);
 
-  const overtimeHours = round(totalOvertimeMinutes / 60);
-  const overtimePay = round(totalOvertimeMinutes * minuteRate * 1.5);
+  const deductibleLateMinutes = Math.max(0, lateMinutes - rules.graceMinutes * lateDays);
+  const attendanceDeductions = rules.deductionsEnabled ? round(absentDays * dailyRate + deductibleLateMinutes * minuteRate) : 0;
+  const leaveDeductions = rules.deductionsEnabled ? round(leaveDaysUnpaid * dailyRate) : 0;
 
-  const { data: approvedExpenses } = await admin
-    .from("expenses")
-    .select("amount")
-    .eq("employee_id", input.employeeId)
-    .eq("status", "approved")
-    .gte("date", startDate)
-    .lte("date", endDate);
+  const overtimePay = round(overtimeMinutes * minuteRate * (rules.overtimeMultiplier ?? 1.5));
+  const expenseReimbursements = round(data.expenses.reduce((s, e) => s + Number(e.amount), 0));
 
-  let expenseReimbursements = 0;
-  for (const exp of approvedExpenses ?? []) {
-    expenseReimbursements += Number(exp.amount);
-  }
-  expenseReimbursements = round(expenseReimbursements);
-
-  const gross = round(input.baseSalary + overtimePay + expenseReimbursements);
+  const gross = round(data.baseSalary + overtimePay + expenseReimbursements);
   const deductionsTotal = round(attendanceDeductions + leaveDeductions);
-  const net = round(gross - deductionsTotal);
 
   return {
-    base_salary: input.baseSalary,
-    working_days: totalWorkingDays,
+    base_salary: round(data.baseSalary),
+    working_days: workingDays,
     present_days: presentDays,
     absent_days: absentDays,
     late_days: lateDays,
-    total_late_minutes: totalLateMinutes,
+    total_late_minutes: lateMinutes,
     attendance_deductions: attendanceDeductions,
     leave_days_unpaid: leaveDaysUnpaid,
     leave_deductions: leaveDeductions,
-    overtime_hours: overtimeHours,
+    overtime_hours: round(overtimeMinutes / 60),
     overtime_pay: overtimePay,
     expense_reimbursements: expenseReimbursements,
     adjustments: 0,
     gross,
     deductions_total: deductionsTotal,
-    net,
+    net: round(gross - deductionsTotal),
   };
 }
 
-function round(n: number): number {
-  return Math.round(n * 100) / 100;
+/** Net after a manual adjustment (adjustEntry). */
+export function applyAdjustment(entry: { gross: number | string; deductions_total: number | string }, adjustment: number): number {
+  return round(Number(entry.gross) - Number(entry.deductions_total) + adjustment);
 }

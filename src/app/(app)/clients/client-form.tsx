@@ -14,7 +14,7 @@ export function ClientForm({ client }: { client?: { id: string; name_ar: string;
   return (
     <Card className="max-w-2xl">
       <form action={action} className="space-y-4">
-        {state?.error && <Alert>{state.error}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
         {client && <input type="hidden" name="id" value={client.id} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("nameAr")} required>
@@ -37,6 +37,9 @@ export function ClientForm({ client }: { client?: { id: string; name_ar: string;
         </Field>
         <Field label={t("address")}>
           <Textarea name="address" defaultValue={client?.address ?? ""} />
+        </Field>
+        <Field label={t("notes")}>
+          <Textarea name="notes" defaultValue={client?.notes ?? ""} maxLength={1000} />
         </Field>
         <SubmitButton>{tc("save")}</SubmitButton>
       </form>

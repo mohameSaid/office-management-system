@@ -15,7 +15,7 @@ export function NewUserForm({ roles }: { roles: Role[] }) {
     <>
       <PageHeader title={t("users.new")} />
       <form action={action} className="max-w-2xl space-y-5">
-        {state?.error && <Alert>{t(`errors.${state.error}`)}</Alert>}
+        {state?.error && <Alert>{t.has(`errors.${state.error}`) ? t(`errors.${state.error}`) : t("errors.generic")}</Alert>}
 
         <Card title={locale === "ar" ? "معلومات المستخدم" : "User Information"}>
           <div className="grid gap-4 sm:grid-cols-2">

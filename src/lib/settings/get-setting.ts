@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { DEFAULT_TIMEZONE, isValidTimeZone } from "@/lib/time";
 
 /** Resolve a setting as of a point in time: newest effective version, else the base value. */
 export async function getSettingAt<T>(key: string, at: Date, fallback: T): Promise<T> {
@@ -25,4 +26,10 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
     revalidate: 60,
   });
   return ((await read()) ?? fallback) as T;
+}
+
+/** Office time zone from settings (general.timezone), validated. */
+export async function getOfficeTimezone(): Promise<string> {
+  const tz = await getSetting<string>("general.timezone", DEFAULT_TIMEZONE);
+  return isValidTimeZone(tz) ? tz : DEFAULT_TIMEZONE;
 }
